@@ -1,0 +1,1444 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Marchiani Spin-off | Competitive Intelligence Dashboard V12</title>
+  <style>
+    :root{
+      --bg:#f4f7fb; --panel:#ffffff; --panel-soft:#f8fbfe; --ink:#172033; --muted:#64748b; --muted2:#94a3b8; --line:#dbe5ef;
+      --blue:#0f4c81; --blue2:#1769aa; --blue3:#e8f2fc; --nav:#0d2f4f; --nav2:#113a61;
+      --green:#0f8b5f; --green-bg:#e7f8f1; --yellow:#a16207; --yellow-bg:#fff7db; --red:#b42318; --red-bg:#fff0ef; --gray-bg:#eef2f7;
+      --purple:#6d28d9; --purple-bg:#f1eafe; --cyan:#008ca8; --cyan-bg:#e6f8fb; --shadow:0 14px 36px rgba(15,76,129,.08); --radius:18px;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,Segoe UI,Roboto,Helvetica,Arial,sans-serif;line-height:1.45}
+    .app{display:grid;grid-template-columns:330px minmax(0,1fr);min-height:100vh}
+    aside{position:sticky;top:0;height:100vh;overflow:auto;background:linear-gradient(180deg,var(--nav),#08233d);color:#fff;border-right:1px solid rgba(255,255,255,.12)}
+    .side-head{padding:24px 22px 16px;border-bottom:1px solid rgba(255,255,255,.12)}
+    .logo{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+    .logo-mark{width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,#fff,#9de7ff);display:grid;place-items:center;color:#0d2f4f;font-weight:900}
+    .title{font-weight:850;font-size:19px;letter-spacing:-.02em}
+    .subtitle{font-size:12px;color:#b8d7ee;margin-top:3px}
+    .search-wrap{display:none;padding:0 22px 18px}
+    input[type="search"]{width:100%;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.09);color:#fff;border-radius:12px;padding:11px 12px;outline:none}
+    input[type="search"]::placeholder{color:#b8d7ee}
+    .filters{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+    .filter-chip{border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:#d9edff;border-radius:999px;padding:6px 9px;font-size:11px;cursor:pointer}
+    .filter-chip.active{background:#fff;color:var(--blue);font-weight:800}
+    .nav{padding:14px}
+    .side-label{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:#9ac5e5;margin:18px 8px 7px;font-weight:800}
+    .nav-btn,.comp-btn{width:100%;border:0;text-align:left;color:#dcedfb;border-radius:13px;background:transparent;padding:10px 12px;cursor:pointer;transition:.15s;margin:2px 0}
+    .nav-btn:hover,.comp-btn:hover{background:rgba(255,255,255,.08)}
+    .nav-btn.active,.comp-btn.active{background:#fff;color:var(--nav);box-shadow:0 8px 20px rgba(0,0,0,.12)}
+    .nav-btn{font-weight:750}
+    .subnav{padding-left:8px;border-left:1px solid rgba(255,255,255,.12);margin-left:4px}
+    .comp-name{font-weight:820;font-size:14px}
+    .comp-meta{display:flex;gap:6px;align-items:center;font-size:11px;color:inherit;opacity:.75;margin:2px 0 7px}
+    main{min-width:0}
+    header{position:sticky;top:0;z-index:30;background:rgba(244,247,251,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:16px 24px;display:flex;justify-content:space-between;gap:16px;align-items:center}
+    h1{margin:0;font-size:24px;letter-spacing:-.03em}
+    .small-note{font-size:12px;color:var(--muted)}
+    .header-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    .btn{border:1px solid var(--line);background:#fff;color:var(--blue);border-radius:12px;padding:10px 13px;font-weight:800;cursor:pointer;box-shadow:0 2px 6px rgba(15,76,129,.04)}
+    .btn:hover{border-color:#a9c5dc}
+    .btn.primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+    .content{padding:24px;max-width:1480px;margin:0 auto}
+    .hero{background:linear-gradient(135deg,#fff,#f2f8ff);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:26px;margin-bottom:20px}
+    .hero h2{font-size:31px;margin:0 0 8px;letter-spacing:-.04em}
+    .hero p{max-width:1020px;color:var(--muted);font-size:16px;margin:0}
+    .eyebrow{display:inline-flex;border-radius:999px;background:var(--blue3);color:var(--blue);font-size:12px;text-transform:uppercase;letter-spacing:.08em;font-weight:850;padding:6px 10px;margin-bottom:12px}
+    .section-title{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:26px 0 12px}
+    .section-title h2{margin:0;font-size:22px;letter-spacing:-.02em}
+    .section-title p{margin:3px 0 0;color:var(--muted)}
+    .grid{display:grid;gap:16px}
+    .cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
+    .card h3{margin:0 0 10px;font-size:17px;letter-spacing:-.01em}
+    .card h4{margin:16px 0 8px;font-size:14px;color:var(--blue)}
+    .card p{color:var(--muted);margin:0 0 9px}
+    .kpi .num{font-size:27px;font-weight:900;color:var(--blue);letter-spacing:-.04em;line-height:1.1;word-break:break-word}
+    .kpi .label{font-size:12px;font-weight:850;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-top:4px}
+    .kpi .desc{font-size:13px;color:var(--muted);margin-top:8px}
+    .clean{margin:0;padding-left:18px;color:var(--muted)}
+    .clean li{margin:7px 0}
+    .callout{border-left:4px solid var(--blue);background:var(--blue3);border-radius:14px;padding:14px;color:#19334d}
+    .callout.good{border-color:var(--green);background:var(--green-bg)}
+    .callout.warning{border-color:var(--yellow);background:var(--yellow-bg)}
+    .callout.bad{border-color:var(--red);background:var(--red-bg)}
+    .badge,.cap,.pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:5px 9px;font-size:11px;font-weight:850;border:1px solid transparent;white-space:nowrap}
+    .badge.blue,.pill.blue{background:var(--blue3);color:var(--blue)}
+    .badge.green,.pill.green{background:var(--green-bg);color:var(--green)}
+    .badge.yellow,.pill.yellow{background:var(--yellow-bg);color:var(--yellow)}
+    .badge.red,.pill.red{background:var(--red-bg);color:var(--red)}
+    .badge.purple,.pill.purple{background:var(--purple-bg);color:var(--purple)}
+    .pill-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+    .cap.strong{background:var(--green-bg);color:var(--green)}
+    .cap.medium{background:var(--yellow-bg);color:var(--yellow)}
+    .cap.weak{background:var(--red-bg);color:var(--red)}
+    .cap.not-visible,.cap.not-applicable{background:var(--gray-bg);color:#475569}
+    .cap.verify{background:#eef6ff;color:#174a7c;border-color:#cfe3ff}
+    .table-tools{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+    .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:16px;background:#fff;box-shadow:var(--shadow)}
+    table{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
+    th,td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+    th{background:#f7fbff;color:#233c56;text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.045em;position:sticky;top:0;z-index:5}
+    td:first-child,th:first-child{position:sticky;left:0;background:#fff;z-index:4;font-weight:850;box-shadow:1px 0 0 var(--line)}
+    th:first-child{z-index:7;background:#f7fbff}
+    tr:last-child td{border-bottom:0}
+    th.sortable{cursor:pointer}
+    .matrix-table th,.matrix-table td{min-width:135px}
+    .matrix-table th:first-child,.matrix-table td:first-child{min-width:190px}
+    .accordion{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);margin:12px 0;overflow:hidden}
+    .acc-head{width:100%;border:0;background:#fff;padding:15px 17px;display:flex;justify-content:space-between;align-items:center;font-weight:850;color:var(--ink);cursor:pointer;text-align:left}
+    .acc-body{display:none;padding:0 17px 17px}
+    .accordion.open .acc-body{display:block}
+    .accordion.open .acc-head span{transform:rotate(45deg)}
+    .score-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+    .score-item{background:var(--panel-soft);border:1px solid var(--line);border-radius:14px;padding:12px}
+    .score-top{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:850;color:#334155;margin-bottom:7px}
+    .bar{height:8px;background:#e2e8f0;border-radius:99px;overflow:hidden}
+    .bar span{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--cyan));border-radius:99px}
+    .timeline{display:grid;grid-template-columns:repeat(6,minmax(170px,1fr));gap:12px;overflow:auto;padding-bottom:6px}
+    .phase{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:14px;min-width:185px}
+    .phase .n{width:32px;height:32px;border-radius:11px;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:900;margin-bottom:10px}
+    .phase h4{margin:0 0 8px}
+    .cluster-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+    .cluster-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:15px;box-shadow:var(--shadow)}
+    .cluster-card .cluster-title{font-weight:900;color:var(--blue);margin-bottom:8px}
+    .cluster-card button{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--panel-soft);padding:9px;border-radius:12px;margin:6px 0;cursor:pointer;color:var(--ink);font-weight:750}
+    .cluster-card button:hover{background:var(--blue3)}
+    .compare-box{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:14px;margin-bottom:12px}
+    .check-card{border:1px solid var(--line);border-radius:12px;background:var(--panel-soft);padding:9px;display:flex;gap:8px;align-items:flex-start;font-size:12px;cursor:pointer}
+    .footnote{font-size:12px;color:var(--muted);margin-top:12px}
+    .mobile-toggle{display:none}
+
+    .method-note{background:#fff;border:1px dashed #b7c8d8;border-radius:16px;padding:14px;color:#475569;font-size:13px;margin-top:16px}
+    .viz-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+    .quadrant{position:relative;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:18px;min-height:480px;overflow:hidden}
+    .quad-area{position:relative;height:405px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(90deg,transparent 49.8%,#dbe5ef 50%,transparent 50.2%),linear-gradient(180deg,transparent 49.8%,#dbe5ef 50%,transparent 50.2%),#fbfdff}
+    .axis-label{position:absolute;font-size:11px;font-weight:850;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+    .axis-x-left{left:18px;bottom:8px}.axis-x-right{right:18px;bottom:8px}.axis-y-top{left:18px;top:8px}.axis-y-bottom{left:18px;bottom:28px}
+    .bubble{position:absolute;transform:translate(-50%,-50%);border-radius:999px;border:2px solid #fff;box-shadow:0 8px 18px rgba(15,76,129,.18);display:grid;place-items:center;text-align:center;font-weight:850;font-size:10px;color:#fff;cursor:pointer;line-height:1.05;padding:4px;min-width:34px;min-height:34px}
+    .bubble.italian{background:var(--green)}.bubble.european{background:var(--yellow)}.bubble.global{background:var(--purple)}.bubble.asp{background:var(--blue)}.bubble.marchiani{background:var(--red);width:56px!important;height:56px!important}
+    .layer-stack{display:grid;gap:10px}
+    .layer{display:grid;grid-template-columns:210px minmax(0,1fr);gap:12px;align-items:start;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shadow)}
+    .layer-name{font-weight:900;color:var(--blue)}
+    .leader-card{display:grid;grid-template-columns:200px minmax(0,1fr) 260px;gap:14px;align-items:start;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shadow);margin-bottom:10px}
+    .leader-title{font-weight:900;color:var(--blue)}
+    .tagline{font-size:12px;color:var(--muted);margin-top:4px}
+    .mini-bars{display:grid;gap:10px}.mini-row{display:grid;grid-template-columns:180px minmax(0,1fr) 60px;gap:10px;align-items:center}.mini-row .name{font-weight:850;color:#334155}.mini-row .val{font-size:12px;color:var(--muted);text-align:right}
+    .glossary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.term{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shadow)}.term h3{margin:0 0 6px;font-size:15px;color:var(--blue)}.term p{margin:0;color:var(--muted);font-size:13px}
+    .tabs-inline{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.tab-lite{border:1px solid var(--line);background:#fff;color:#334155;border-radius:999px;padding:7px 10px;font-size:12px;font-weight:850}.tab-lite.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+    .metric-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.metric-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shadow)}.metric-card .metric{font-weight:900;color:var(--blue);font-size:18px}.metric-card .source{font-size:12px;color:var(--muted);margin-top:4px}
+    [data-tip]{position:relative}[data-tip]:hover::after{content:attr(data-tip);position:absolute;left:0;top:100%;z-index:20;background:#102a43;color:#fff;border-radius:8px;padding:7px 9px;font-size:11px;line-height:1.25;width:220px;box-shadow:0 12px 24px rgba(0,0,0,.18);white-space:normal}
+    @media (max-width:1100px){.viz-grid,.leader-card,.layer{grid-template-columns:1fr}.glossary,.metric-list{grid-template-columns:1fr 1fr}}
+    @media (max-width:760px){.glossary,.metric-list{grid-template-columns:1fr}.quad-area{height:360px}.leader-card,.layer{grid-template-columns:1fr}}
+
+    @media (max-width:1100px){.app{grid-template-columns:1fr}aside{position:fixed;left:-340px;z-index:100;width:330px;transition:.2s}aside.open{left:0}.mobile-toggle{display:inline-flex}.cols-4,.cols-3,.cols-2,.cluster-grid,.score-grid,.compare-box{grid-template-columns:1fr 1fr}}
+    @media (max-width:760px){header{align-items:flex-start;flex-direction:column}.content{padding:16px}.cols-4,.cols-3,.cols-2,.cluster-grid,.score-grid,.compare-box{grid-template-columns:1fr}.hero h2{font-size:25px}}
+    @media print{aside,header .header-actions,.mobile-toggle{display:none!important}.app{display:block}header{position:static}.content{max-width:none}.card,.hero,.table-wrap{box-shadow:none}}
+      /* V7 optimization: readability, table hierarchy, tabs, client-facing microcopy */
+    .content{max-width:1540px}
+    .hero{padding:30px 30px 28px}
+    .hero h2{font-size:33px;line-height:1.12}
+    .hero p{font-size:16px;line-height:1.55;color:#516176}
+    .section-title{margin:30px 0 14px}
+    .section-title h2{font-size:24px}
+    .section-title p{font-size:14px;max-width:900px;line-height:1.5}
+    .table-intro{display:flex;justify-content:space-between;gap:18px;align-items:flex-start;margin:20px 0 10px}
+    .table-intro h3{margin:0;font-size:18px;color:#172033;letter-spacing:-.015em}
+    .table-intro p{margin:4px 0 0;color:#64748b;font-size:14px;max-width:920px}
+    .table-intro .right{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+    .legend{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 12px;align-items:center}
+    .legend .label{font-size:12px;font-weight:850;color:#475569;text-transform:uppercase;letter-spacing:.05em;margin-right:3px}
+    .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 18px;border-bottom:1px solid var(--line);padding-bottom:10px}
+    .tab-btn{border:1px solid var(--line);background:#fff;color:#31526f;border-radius:999px;padding:9px 13px;font-weight:850;cursor:pointer;box-shadow:0 2px 5px rgba(15,76,129,.04)}
+    .tab-btn:hover{border-color:#9ebbd3;background:#f7fbff}
+    .tab-btn.active{background:var(--blue);border-color:var(--blue);color:#fff}
+    .tab-panel{display:none}
+    .tab-panel.active{display:block}
+    .table-wrap{border-radius:18px;max-width:100%;scrollbar-width:thin}
+    table{font-size:13.5px;line-height:1.35}
+    thead th{background:#eaf3fb;color:#183451;border-bottom:1px solid #cbddec;box-shadow:0 1px 0 rgba(15,76,129,.06)}
+    th,td{padding:13px 14px}
+    tbody tr:nth-child(even) td{background:#fbfdff}
+    tbody tr:hover td{background:#f4f9ff}
+    tr.highlight-row td{background:#eef7ff!important;border-top:1px solid #bcd7ee;border-bottom:1px solid #bcd7ee}
+    tr.highlight-row td:first-child{background:#e6f2ff!important;color:#0f4c81}
+    .table-wrap.compact td,.table-wrap.compact th{padding:10px 11px}
+    .table-wrap table td{max-width:420px}
+    .cell-muted{color:#64748b;font-size:12px;line-height:1.35;margin-top:4px}
+    .metric-note{font-size:12px;color:#64748b;background:#f8fbfe;border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin-top:9px}
+    .insight-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
+    .insight-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 8px 22px rgba(15,76,129,.05)}
+    .insight-card h3{font-size:14px;margin:0 0 7px;color:#0f4c81}
+    .insight-card p{font-size:13.5px;margin:0;color:#5d6b7c;line-height:1.45}
+    .badge.gray,.pill.gray{background:#eef2f7;color:#475569}
+    .badge.dark,.pill.dark{background:#dbeafe;color:#113a61}
+    .cap{min-width:92px;justify-content:center;text-align:center}
+    .cap.strong{background:#e9f8f1;color:#0c6f4c;border-color:#c8ebdc}
+    .cap.medium{background:#fff7db;color:#855707;border-color:#f3e2a4}
+    .cap.weak{background:#fff0ef;color:#9b1c13;border-color:#f1c6c2}
+    .cap.not-visible{background:#eef2f7;color:#475569;border-color:#d7dee8}
+    .cap.not-applicable{background:#f6f7f9;color:#7b8794;border-color:#e1e5eb}
+    .cap.verify{background:#eef6ff;color:#174a7c;border-color:#cfe3ff}
+    .confidence{border-radius:999px;padding:5px 9px;font-size:11px;font-weight:850;white-space:nowrap;display:inline-flex}
+    .confidence.high{background:#e9f8f1;color:#0c6f4c}
+    .confidence.medium{background:#fff7db;color:#855707}
+    .confidence.low{background:#fff2e5;color:#9a4b00}
+    .quality-note{background:#fff;border:1px dashed #b6c8d8;border-radius:16px;padding:14px;color:#4b5d70;margin:14px 0;line-height:1.5}
+    .definition-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+    .definition{background:var(--panel-soft);border:1px solid var(--line);border-radius:14px;padding:12px}
+    .definition strong{color:#0f4c81;display:block;margin-bottom:5px}
+    .quick-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+    .fact{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;box-shadow:0 8px 20px rgba(15,76,129,.04)}
+    .fact .k{font-size:11px;text-transform:uppercase;letter-spacing:.06em;font-weight:850;color:#64748b;margin-bottom:4px}
+    .fact .v{font-size:14px;font-weight:850;color:#172033;line-height:1.3;word-break:break-word}
+    .note-label{font-size:12px;font-weight:850;color:#0f4c81;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+    .nowrap{white-space:nowrap}
+    @media (max-width:1100px){.insight-strip,.definition-grid,.quick-facts{grid-template-columns:1fr 1fr}.table-wrap table{min-width:840px}.cluster-grid{grid-template-columns:1fr 1fr}.compare-box{grid-template-columns:1fr 1fr}}
+    @media (max-width:760px){.insight-strip,.definition-grid,.quick-facts{grid-template-columns:1fr}.table-intro{display:block}.tabs{position:sticky;top:76px;background:var(--bg);z-index:20;padding-top:10px}.hero h2{font-size:26px}.content{padding:16px}.table-wrap{border-radius:14px}.cluster-grid,.compare-box{grid-template-columns:1fr}}
+  .usecase-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+  .usecase-card h3{margin-top:10px}
+  .mini-columns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+  .mini-columns h4{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+  .hero-card,.conclusion-card{border-left:4px solid var(--blue)}
+  .conclusion-card{background:linear-gradient(135deg,#ffffff,#f7fbff)}
+  @media(max-width:980px){.usecase-grid,.mini-columns{grid-template-columns:1fr}}
+
+
+    /* V9 final cleanup: executive readability, final-section emphasis, safer tables */
+    .final-nav-separator{margin:16px 8px 8px;border-top:1px solid rgba(255,255,255,.18);padding-top:10px}
+    .nav-btn.final-output{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.16);color:#fff}
+    .nav-btn.final-output.active{background:#fff;color:var(--nav);border-color:#fff}
+    .section-kicker{font-size:13px;color:var(--muted);max-width:900px;line-height:1.5;margin:0 0 12px}
+    .final-banner{background:linear-gradient(135deg,#0f4c81,#1769aa);color:#fff;border:0}
+    .final-banner h3,.final-banner p{color:#fff}
+    .table-wrap table th{line-height:1.25}
+    .table-wrap table td{line-height:1.42}
+    .method-note strong,.quality-note strong{color:#183451}
+    .ai-before-after{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+    .ai-before-after .card{box-shadow:0 8px 22px rgba(15,76,129,.05)}
+    .accordion .acc-body .clean{margin-top:0}
+    @media(max-width:760px){.ai-before-after{grid-template-columns:1fr}.nav-btn.final-output{margin-top:4px}}
+
+    /* V10 next steps */
+    .nav-btn.next-step{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)}
+    .nav-btn.next-step.active{background:#fff;color:var(--nav);border-color:#fff}
+    .step-flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:16px 0 20px}
+    .step-card{position:relative;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 10px 28px rgba(15,76,129,.06)}
+    .step-card .num{width:28px;height:28px;border-radius:999px;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;margin-bottom:10px}
+    .step-card h3{margin:0 0 8px;font-size:15px;color:#183451}
+    .step-card p{margin:0;color:var(--muted);font-size:13px;line-height:1.45}
+    .activity-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+    .activity-card{border-left:4px solid var(--blue)}
+    .activity-card .question{font-weight:700;color:#183451;margin:8px 0 10px}
+    @media(max-width:1180px){.step-flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:760px){.step-flow,.activity-grid{grid-template-columns:1fr}}
+
+
+
+
+    /* Proximity & benchmark section */
+    .proximity-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:15px;box-shadow:var(--shadow)}
+    .proximity-card h3{margin:0 0 8px;font-size:15px;color:var(--blue)}
+    .proximity-card p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.45}
+    .proximity-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0}
+    .proximity-grid .proximity-card:nth-child(1){border-left:4px solid var(--blue)}
+    .proximity-grid .proximity-card:nth-child(2){border-left:4px solid var(--green)}
+    .proximity-grid .proximity-card:nth-child(3){border-left:4px solid var(--yellow)}
+    .proximity-grid .proximity-card:nth-child(4){border-left:4px solid var(--purple)}
+    .quadrant-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:12px}
+    .quadrant{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow)}
+    .quadrant h3{margin:0 0 6px;font-size:16px;color:var(--blue)}
+    .quadrant p{margin:0 0 10px;color:var(--muted);font-size:13.5px;line-height:1.45}
+    .quadrant .pill-row{margin-top:8px}
+    .benchmark-path{display:grid;grid-template-columns:220px minmax(0,1fr);gap:14px;align-items:start;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shadow);margin-bottom:10px}
+    .benchmark-path .path-name{font-weight:900;color:var(--blue);font-size:15px}
+    .benchmark-path .path-note{font-size:13px;color:var(--muted);line-height:1.45}
+    .proximity-meta{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:14px 0}
+    .proximity-meta .fact .v{font-size:13px;font-weight:700}
+    @media(max-width:1100px){.proximity-grid{grid-template-columns:1fr 1fr}.proximity-meta{grid-template-columns:1fr 1fr}.benchmark-path{grid-template-columns:1fr}}
+    @media(max-width:760px){.proximity-grid,.quadrant-grid,.proximity-meta{grid-template-columns:1fr}}
+
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside id="sidebar">
+    <div class="side-head">
+      <div class="logo"><div class="logo-mark">M</div><div><div class="title">Marchiani Intelligence</div><div class="subtitle">Competitor · settori · prodotto · AI</div></div></div>
+    </div>
+    <div class="search-wrap">
+      <input id="search" type="search" placeholder="Cerca competitor, AI, funding, categoria..." />
+      <div id="filters" class="filters"></div>
+    </div>
+    <nav class="nav" id="sideNav"></nav>
+  </aside>
+  <main>
+    <header>
+      <div style="display:flex;align-items:center;gap:12px;min-width:0">
+        <button class="btn mobile-toggle" data-action="toggle-sidebar">Menu</button>
+        <div><h1 id="pageTitle">Sintesi executive</h1><div class="small-note">Dashboard standalone · analisi comparativa · versione V12</div></div>
+      </div>
+      <div class="header-actions">
+        <button class="btn" onclick="window.print()">Stampa / PDF</button>
+        <button class="btn primary" data-view="product-comparison">Vai al confronto prodotto</button>
+      </div>
+    </header>
+    <div id="appContent" class="content"></div>
+  </main>
+</div>
+<script>
+const capabilityKeys = [
+  ['machine','Monitoraggio macchine'], ['oee','OEE'], ['downtime','Analisi fermi'], ['energy','Monitoraggio energia'], ['resource','Monitoraggio risorse'], ['scope12','Dato Scope 1/2'], ['scope3','Rilevanza Scope 3 / filiera'], ['productAlloc','Allocazione per prodotto/lotto'], ['predictive','Manutenzione predittiva'], ['optimization','Ottimizzazione processo'], ['copilot','Copilot AI'], ['genai','GenAI / RAG'], ['anomaly','Anomaly detection'], ['digitalTwin','Digital twin'], ['hardware','Hardware proprietario'], ['plug','Installazione plug-and-play'], ['selfInstall','Self-install'], ['sap','Integrazione SAP / ERP'], ['saas','Maturità SaaS'], ['pricing','Chiarezza pricing'], ['roi','Evidenze di valore'], ['funding','Maturità funding']
+];
+const V = {S:'Strong',M:'Medium',W:'Weak',N:'Not visible',NA:'Not applicable'};
+
+const marchiani = {
+  name:'Marchiani',
+  snapshot:[
+    'Software industriale ibrido nato come MES, evoluto verso MOM e oggi centrato sulla connessione tra performance operativa, consumi e dati di risorsa.',
+    'Origine industriale reale: il prodotto nasce da esigenze operative e da una partnership con Siemens; il vantaggio è la conoscenza del processo produttivo, non solo del software.',
+    'Seconda generazione di sviluppo, con casi reali già installati e almeno 70 casi su linee produttive; facility management ancora molto più limitato.',
+    'Layer attuali: manufacturing visibility, performance intelligence, resource & sustainability data, integration & deployment.',
+    'Funzionalità: monitoraggio stato macchina, input produttivi, OEE, diagnosi fermo macchina, consumi energetici e idrici, integrazione SAP, struttura a moduli.',
+    'Potenziale ESG: dati utili per Scope 1 e Scope 2 e possibile emissione/consumo del singolo prodotto, utile per compliance e marketing.',
+    'Delivery indicativa: circa 60 giorni; sensoristica non core, se il cliente ha già sensori tanto meglio.',
+    'Pricing emerso: setup progetto e moduli, fee ricorrente ancora bassa; esempio centro commerciale 30k setup e circa 1.500 euro annui.',
+    'Limiti attuali: insight ancora prevalentemente consulenziale, AI non strutturata, standardizzazione prodotto incompleta, modello recurring ancora da rafforzare.'
+  ],
+  strengths:['Conoscenza industriale reale','OEE e consumi nello stesso sistema','Dati Scope 1/2 vicini alla fonte','Integrazione OT/IT e SAP','Base casi installati','Possibile evoluzione verso piattaforma dati industriale'],
+  gaps:['Time-to-value più lungo dei plug-and-play','AI non ancora integrata in use case operativi','Modello commerciale ricorrente da rafforzare','Evidenze di valore non abbastanza codificata','Self-service limitato','Scalabilità commerciale ancora da dimostrare']
+};
+
+const competitors = [
+{
+  name:'Sight Machine', slug:'sight-machine', country:'USA', city:'San Francisco', founded:'2011', employees:'~65', category:'Manufacturing Data Platform', badges:['Global benchmark','AI benchmark','Data infrastructure'], funding:'~85M USD', round:'Series D, gennaio 2024', investors:'NVIDIA Ventures, TeamViewer, GE Ventures, E.ON, LS Group, Sony Innovation Fund', markets:'Nord America, Europa, Asia, Australia', customers:'Asian Paints, IPG, Coca-Cola Consolidated, Nissan, Heineken, Bridgestone EMEA, WestRock',
+  one:'Raccoglie tutti i dati macchina, li struttura e li trasforma in informazioni operative per produrre meglio.',
+  product:['Moduli Connect, Structure, Operate e Build vendibili insieme o separatamente.','Software cloud SaaS, senza sensori proprietari, integrato con PLC, SCADA, MES, ERP e SAP.','Data architecture medallion: dati grezzi, dati strutturati, KPI pronti.','Time-to-value dichiarato: poche settimane.','Use case: monitoraggio linea, OEE, fermi macchina, qualità, energia/scarti, sostenibilità.'],
+  ai:['Factory CoPilot per domande in linguaggio naturale sui dati di fabbrica.','Factory Namespace Manager per standardizzare nomi macchina e tag.','Automated Data Labeling per etichettare segnali e ridurre lavoro manuale.','Operator Agent con digital twin 3D e suggerimenti operatore.','Pattern rilevante: prima data foundation, poi AI; l’AI non deve inventare numeri.'],
+  customersResults:['Asian Paints: -7% tempo ciclo in 60 giorni.','IPG: -50% tempo di attivazione sistema.','Operator Agent: caso dichiarato +10% produttività linea, +15% margine.','Target prevalentemente Fortune 500 e gruppi globali.'],
+  fundingNotes:['Round lunghi e strategici, ultimo con TeamViewer.','Partnership con Microsoft, NVIDIA, Databricks, Siemens.','Implicazione: partner grandi possono moltiplicare credibilità e distribuzione.'],
+  lessons:['Prima si sistemano i dati, poi si mette sopra l’AI.','L’AI deve fare lavori specifici: naming, labeling, diagnosi, operator support.','Separare LLM e dato grezzo è essenziale in contesti più tracciabile e difendibile in ottica audit.','Non è il competitor più diretto sul mid-market italiano, ma è benchmark architetturale.'],
+  scores:{similarity:3,risk:3,product:5,ai:5,funding:5,gtm:4,replicability:3},
+  caps:{machine:V.S,oee:V.S,downtime:V.S,energy:V.M,resource:V.M,scope12:V.M,scope3:V.M,productAlloc:V.M,predictive:V.M,optimization:V.M,copilot:V.S,genai:V.S,anomaly:V.M,digitalTwin:V.S,hardware:V.NA,plug:V.M,selfInstall:V.W,sap:V.S,saas:V.S,pricing:V.M,roi:V.M,funding:V.S}
+},
+{
+  name:'Braincube', slug:'braincube', country:'Francia', city:'Issoire', founded:'2007', employees:'~200', category:'Industrial AI & Productivity Management', badges:['European scale-up','AI benchmark','Global benchmark'], funding:'~102M USD', round:'Series B, novembre 2023', investors:'Scottish Equity Partners, Bpifrance, IRIS Capital, Next47', markets:'30 paesi, 6 continenti', customers:'Golbey, ofi, Maple Leaf Foods, Cargill, Goodyear, Bridgestone, Michelin, International Paper, Nestlé',
+  one:'Analizza migliaia di variabili industriali e suggerisce agli operatori le condizioni migliori per resa, qualità e consumi.',
+  product:['Si presenta come Productivity Management System, non come MES.','Tre blocchi: Digital Twin per prodotto, CrossRank AI + Apps, Companion AI + Live App.','28 applicazioni pronte sopra la piattaforma.','Si appoggia a OSIsoft PI, AVEVA MES, SAP, SCADA, ERP e historian.','Time-to-production dichiarato: 3-8 mesi, quindi potente ma non leggerissimo.'],
+  ai:['CrossRank AI è il cuore: identifica quali variabili contano davvero su qualità, resa e consumi.','Digital twin per ogni prodotto/batch, con memoria delle condizioni produttive.','Companion AI porta raccomandazioni agli operatori.','AutoML e computer vision come capability secondarie.','Implicazione: digital twin per prodotto è la struttura dati più vicina all’ESG più tracciabile e difendibile in ottica audit.'],
+  customersResults:['Golbey: +12% velocità produzione e 40M USD di risparmi dichiarati.','ofi: +6,5% resa e +25% throughput.','Risparmio totale dichiarato: oltre 10B USD in 10 anni.','Molto forte su processi continui e manifattura di processo.'],
+  fundingNotes:['Crescita paziente: primo VC dopo 11 anni, poi grande Series B.','Partner distributivo strategico AVEVA / Schneider Electric.','Implicazione: categoria propria e partnership industriale sono più importanti del nome MES.'],
+  lessons:['Rendere riconoscibile l’algoritmo o la capability differenziante.','Posizionarsi in una categoria nuova può evitare il confronto diretto con MES legacy.','Il digital twin per prodotto è un pattern rilevante per Scope 1/2 e dati per lotto.','Setup lungo dei benchmark è un’opportunità se il prodotto riesce a essere più veloce.'],
+  scores:{similarity:4,risk:4,product:5,ai:5,funding:5,gtm:4,replicability:3},
+  caps:{machine:V.M,oee:V.M,downtime:V.S,energy:V.S,resource:V.M,scope12:V.M,scope3:V.M,productAlloc:V.S,predictive:V.S,optimization:V.S,copilot:V.M,genai:V.M,anomaly:V.S,digitalTwin:V.S,hardware:V.NA,plug:V.W,selfInstall:V.W,sap:V.S,saas:V.S,pricing:V.M,roi:V.S,funding:V.S}
+},
+{
+  name:'Guidewheel', slug:'guidewheel', country:'USA', city:'San Francisco', founded:'2018', employees:'~104', category:'Energy-Based FactoryOps', badges:['Energy benchmark','AI benchmark','Climate-tech'], funding:'~52M USD', round:'Series B, agosto 2024', investors:'Breakthrough Energy Ventures, Decarbonization Partners, Greycroft, Ecolab, Rethink Impact', markets:'USA, Messico, Africa orientale, Europa', customers:'Pretium Packaging, Penn Color, Fortune 500 automotive, Fibrix, Weatherables, Chroma Color, JELD-WEN',
+  one:'Aggancia un sensore al cavo di alimentazione della macchina e rende visibili stato, OEE, energia e anomalie senza toccare PLC o IT.',
+  product:['FactoryOps combina real-time visibility, optimize production, predictive maintenance + energy.','Hardware proprietario clamp-on a smartwatch sul cavo elettrico.','Non richiede integrazione PLC/MES/SCADA; lavora in parallelo.','Time-to-value: poche ore o 1-2 giorni.','Abbonamento per sensore, sensori inclusi nel canone.'],
+  ai:['Scout prevede guasti dai pattern di corrente.','Conteggio cicli automatico da segnale elettrico.','Active learning: ogni cliente migliora pattern e modelli.','AI più stretta ma robusta: un segnale, letto molto bene.','Implicazione: ridurre barriera di ingresso conta più di aggiungere feature.'],
+  customersResults:['Pretium Packaging: 26 stabilimenti, 300 utenti, utilizzo macchine da 60% a 75%.','Penn Color: +30-35% utilizzo asset.','Caso automotive: 47k USD di fermo evitato.','Risultato medio dichiarato: +40-41% runtime.'],
+  fundingNotes:['Caso molto rilevante per climate investors.','Capitale da fondi clima e decarbonization, non solo software VC.','Implicazione: production + energy può essere raccontato come climate-tech se il ROI è misurabile.'],
+  lessons:['Il vantaggio competitivo osservato è l’abbattimento della barriera di ingresso.','Hardware semplice e proprietario può essere una trincea difendibile.','Energia e produzione risultano più efficaci se vendute insieme, non come add-on separati.','La narrativa clima funziona se il prodotto riduce sprechi e costi.'],
+  scores:{similarity:4,risk:4,product:4,ai:4,funding:5,gtm:5,replicability:4},
+  caps:{machine:V.S,oee:V.S,downtime:V.M,energy:V.S,resource:V.W,scope12:V.M,scope3:V.M,productAlloc:V.M,predictive:V.S,optimization:V.M,copilot:V.W,genai:V.N,anomaly:V.S,digitalTwin:V.N,hardware:V.S,plug:V.S,selfInstall:V.S,sap:V.W,saas:V.S,pricing:V.S,roi:V.S,funding:V.S}
+},
+{
+  name:'Zerynth', slug:'zerynth', country:'Italia', city:'Pisa', founded:'2015', employees:'~40', category:'Industrial IoT & AI Platform', badges:['Italian competitor','AI benchmark','Core competitive set'], funding:'~7,9M USD', round:'Series A, 2022', investors:'United Ventures, CDP Venture Capital, Vertis SGR, LIFTT, SAP.io Foundry Munich', markets:'Italia, espansione UE ed extra-UE', customers:'Vitesco Technologies Italy, Pelosi, Armal, ESA, M.C.A.',
+  one:'Connette macchine legacy con edge devices e aggiunge un copilot AI in italiano per leggere produzione, energia e manutenzione.',
+  product:['Componenti: Edge Devices, Zerynth Core, Manufacturing Intelligence Apps, Zero AI Copilot.','Hardware proprietario 4ZeroBox e ZM1.','Cloud nativo, integrabile con AWS/Azure, anche on-prem o su PC industriale.','Connettori SAP, Microsoft, Odoo.','Tempo per connettere una macchina: meno di 3 ore; ROI dichiarato sotto 24 mesi.'],
+  ai:['Zero è AI Copilot conversazionale per dati di fabbrica.','Basato su Microsoft Azure OpenAI + RAG.','Edge AI per consumi energetici, anomalie e manutenzione predittiva.','Smart report e alert proattivi.','Implicazione: è il benchmark italiano più diretto su AI + industrial IoT.'],
+  customersResults:['Oltre 200 aziende manifatturiere.','Risultati dichiarati: fino a -70% fermi non pianificati, -40% energia, -30% costi manutenzione/data entry.','Partnership SAP come canale distributivo potenziale.'],
+  fundingNotes:['Profilo di funding realistico per un caso industrial-tech italiano.','Investitori coerenti con industry-tech italiano.','Dimostra che un competitor credibile si può costruire con capitale relativamente limitato.'],
+  lessons:['RAG è un pattern AI rilevante, ma non basta: serve qualità del dato.','AI conversazionale in italiano è già sul mercato, quindi non è più differenziale di per sé.','Partnership SAP può cambiare scala commerciale.','Transizione/Industria 4.0 e 5.0 sono leva di vendita concreta.'],
+  scores:{similarity:5,risk:5,product:4,ai:4,funding:4,gtm:4,replicability:4},
+  caps:{machine:V.S,oee:V.S,downtime:V.M,energy:V.S,resource:V.M,scope12:V.M,scope3:V.M,productAlloc:V.M,predictive:V.S,optimization:V.M,copilot:V.S,genai:V.S,anomaly:V.S,digitalTwin:V.W,hardware:V.S,plug:V.S,selfInstall:V.M,sap:V.S,saas:V.S,pricing:V.M,roi:V.S,funding:V.M}
+},
+{
+  name:'Oden Technologies', slug:'oden-technologies', country:'USA', city:'New York', founded:'2014', employees:'~58', category:'Process AI / Next-Gen MOM', badges:['Global benchmark','AI benchmark','Process optimization'], funding:'~52M USD', round:'Series B, aprile 2024', investors:'Nordstjernan Growth, Atomico, EQT Ventures, Flat Capital, INX International', markets:'USA/EU, focus process manufacturing', customers:'Sonoco Products, Southwire, Viakable Manufacturing, INX International',
+  one:'Porta l’AI direttamente all’operatore e suggerisce parametri reali per produrre meglio, con meno scarti, energia o downtime.',
+  product:['Tre strati: Data Engine, Factory Analytics, Process AI.','SaaS turnkey, il team costruisce modelli in fabbrica con gli operatori.','Focus su processi continui e batch: plastica, carta, cavi, chimica, materiali.','Modelli predittivi in 48 ore con accuratezza >85%; in 4 settimane >95%.','Mostra il valore economico del suggerimento in tempo reale.'],
+  ai:['Process AI è il prodotto faro.','Non inventa parametri: cerca nello storico momenti in cui la fabbrica ha già lavorato bene in condizioni simili.','Predictive Quality anticipa difetti prima della fine lotto.','Live ROI Estimator mostra euro/ora o saving potenziale.','Implicazione: best-run recommendation più tracciabile e difendibile in ottica audit basata su storico reale.'],
+  customersResults:['+40% velocità di linea su clienti riferimento.','80%+ adozione spontanea dell’AI da parte operatori.','ROI in mesi, non anni.','INX International è sia cliente sia investitore.'],
+  fundingNotes:['Series B 2024 attratta da trazione AI misurabile, non da promessa generica.','Cliente-investitore come segnale di credibilità.','Implicazione: servono 2-3 KPI di AI adoption e saving prima di una storia AI per investor.'],
+  lessons:['AI per l’operatore è spazio sotto-servito.','La raccomandazione deve riusare il passato reale, non ottimizzare il teorico.','Mostrare impatto economico in euro è più potente di KPI tecnici.','Ogni suggerimento deve avere audit trail.'],
+  scores:{similarity:4,risk:4,product:5,ai:5,funding:5,gtm:4,replicability:4},
+  caps:{machine:V.S,oee:V.M,downtime:V.S,energy:V.M,resource:V.W,scope12:V.W,scope3:V.W,productAlloc:V.M,predictive:V.S,optimization:V.S,copilot:V.M,genai:V.W,anomaly:V.S,digitalTwin:V.W,hardware:V.W,plug:V.M,selfInstall:V.W,sap:V.M,saas:V.S,pricing:V.M,roi:V.S,funding:V.S}
+},
+{
+  name:'Tulip', slug:'tulip', country:'USA', city:'Somerville, MA', founded:'2014', employees:'~370', category:'Frontline Operations Platform', badges:['Global benchmark','AI benchmark','No-code'], funding:'~273-291M USD', round:'Series D, 2026', investors:'Insight Partners, Mitsubishi Electric, DMG MORI, NEA, Vertex, Pitango, Salesforce/TIME Ventures', markets:'35+ paesi, 300+ siti produttivi', customers:'DMG MORI, Pratt Miller, TICO, Sharp Packaging, Protolabs, Terex, Delta Faucet',
+  one:'Permette a team di produzione di costruire app industriali no-code per operatori, qualità, macchine e processi.',
+  product:['Strati: App Editor no-code, App Library, Edge Devices, Connector Framework, AI Suite.','Oltre 200 template di app industriali.','Cloud multi-vendor: AWS, Azure, Google Cloud.','Hardware Edge IO, Edge MC, Machine Kit.','Forte su pharma/biotech grazie a GMP/GxP/FDA readiness.'],
+  ai:['Frontline Copilot per operatori e query sui dati.','AI Composer trasforma PDF/SOP/manuali in app operative.','Tulip Vision per controllo qualità con computer vision.','AI Insights, AI Trigger Actions, Forecasting ML.','AI credits inclusi nei piani: AI come capability di piattaforma, non add-on.'],
+  customersResults:['TICO: +100% produzione in 4 anni, -60% tempo controlli qualità.','Sharp Packaging: +30% velocità confezionamento trial clinici.','Protolabs: -53% scarti.','20.000+ app costruite dagli utenti nel 2020.'],
+  fundingNotes:['Casi cliente-investitore-distributore: DMG MORI e Mitsubishi Electric.','Valutazione 2021 circa 1B USD.','Implicazione: cliente strategico può diventare investitore e canale.'],
+  lessons:['No-code/self-service abbassa la barriera tecnica.','AI Composer mostra un pattern forte: trasformare documenti industriali in strumenti operativi.','Multi-vendor AI riduce rischio piattaforma.','Creare categoria propria può essere più utile che competere come MES.'],
+  scores:{similarity:3,risk:3,product:5,ai:5,funding:5,gtm:5,replicability:2},
+  caps:{machine:V.S,oee:V.M,downtime:V.M,energy:V.M,resource:V.W,scope12:V.W,scope3:V.W,productAlloc:V.M,predictive:V.M,optimization:V.M,copilot:V.S,genai:V.S,anomaly:V.M,digitalTwin:V.W,hardware:V.S,plug:V.M,selfInstall:V.M,sap:V.S,saas:V.S,pricing:V.M,roi:V.S,funding:V.S}
+},
+{
+  name:'Scops.ai / Quick Algorithm', slug:'scops-ai', country:'Italia', city:'Milano', founded:'2018', employees:'~25-30', category:'Energy + Predictive Maintenance Kit', badges:['Italian competitor','Energy benchmark','Core competitive set'], funding:'~1M EUR', round:'Round principale 2021; nuovo round atteso 2025/2026', investors:'Bocconi/B4i, Motor Valley Accelerator, CDP Venture Capital, UniCredit, Plug and Play, CRIT', markets:'Italia, espansione USA/UK/Germania/UAE', customers:'Angelini Industries, Unilever, grandi gruppi non disclosed',
+  one:'Starter kit italiano con sensori wireless e AI per energia, vibrazioni e manutenzione predittiva.',
+  product:['Kit tutto-incluso: sensori IoT wireless, Cloud Scops, AI Analytics, modulo CMMS.','Sensori corrente, vibrazione, temperatura, qualità aria; trasmissione LoRaWAN.','Starter kit acquistabili o noleggiabili.','Time-to-first-data: 20 minuti dall’unboxing.','Focus più energia + manutenzione che OEE classico.'],
+  ai:['Anomaly Detection AI su consumi e vibrazioni.','Predictive Maintenance AI su motori, pompe, compressori, nastri.','Energy Forecasting AI su consumi futuri.','Automated Data Pipeline per pulizia e aggregazione.','Non risulta ancora un copilot GenAI pubblico: AI headless e specialistica.'],
+  customersResults:['Angelini Industries: partnership pluriennale.','Risultati dichiarati: fino a +15% efficienza energetica, -30/40% fermi imprevisti, -10% costi produzione.','Fino a 100k euro risparmio su fermo evitato.'],
+  fundingNotes:['Percorso italiano realistico: Bocconi/B4i, Motor Valley, CDP, Plug and Play.','Fatturato ancora modesto ma crescita positiva e advisory board credibile.','Implicazione: starter kit + advisory board possono accelerare credibilità.'],
+  lessons:['Starter kit da 5-15k può abbassare la barriera per PMI.','Specializzarsi su asset specifici è più vendibile che fare tutto.','LoRaWAN bypassa spesso il collo di bottiglia IT.','Un logo verticale forte può aprire un settore.'],
+  scores:{similarity:4,risk:4,product:3,ai:3,funding:3,gtm:4,replicability:5},
+  caps:{machine:V.M,oee:V.W,downtime:V.M,energy:V.S,resource:V.M,scope12:V.M,scope3:V.W,productAlloc:V.W,predictive:V.S,optimization:V.M,copilot:V.N,genai:V.N,anomaly:V.S,digitalTwin:V.N,hardware:V.S,plug:V.S,selfInstall:V.S,sap:V.N,saas:V.M,pricing:V.S,roi:V.M,funding:V.W}
+},
+{
+  name:'MIPU Predictive Hub', slug:'mipu', country:'Italia', city:'Salò / Brescia', founded:'2012', employees:'~60-70', category:'Predictive Maintenance + Energy AI', badges:['Italian competitor','Energy benchmark','AI benchmark'], funding:'Bootstrap / quasi zero VC', round:'Autofinanziata', investors:'EIT Digital Accelerator, PoliHub come supporto; nessun VC rilevante', markets:'Italia, Belgio, Spagna, Lussemburgo, Europa', customers:'Menz & Gasser, grande produttore cacao, cartiera italiana, aeroporto/cogenerazione, produttore martinetti, Capitole',
+  one:'Gruppo italiano che combina AI fisica, manutenzione predittiva ed energy orchestration per fabbriche e infrastrutture.',
+  product:['Holding con linee: MIPU Energy Data, MIPU Machine Care, MIPU Predictive School.','Piattaforma Rebecca e AI NIA per orchestrazione energetica.','Modello: consulenza + licenza software + servizi managed.','Implementazione: 6-26 settimane.','Forma Società Benefit e scuola proprietaria come asset reputazionale.'],
+  ai:['Behavioral Energy Models: budget energetico dinamico basato su fisica + ML.','NIA coordina consumi energetici di linee multiple in tempo reale.','Reti neurali per predictive maintenance.','Asset Optimizer per scenari energetici/produttivi.','Rilevante: AI interpretabile e più tracciabile e difendibile in ottica audit, meno GenAI e più dominio fisico.'],
+  customersResults:['Cartiera italiana: -15/20% costi energetici.','Cogenerazione aeroporto: 1,2M euro impatto economico nel primo mese.','98% previsione corretta potenziali guasti; guasti previsti fino a 6 mesi prima.'],
+  fundingNotes:['Dimostra percorso bootstrap possibile in industrial AI italiano.','Crescita organica e profittevole, non VC-backed.','Implicazione: VC non è unica strada; Società Benefit e formazione possono rafforzare ESG e funnel.'],
+  lessons:['Bootstrap può essere alternativa reale al venture capital.','AI fisica + ML batte spesso AI puramente data-driven nei processi industriali.','Scuola/formazione può diventare canale commerciale.','Società Benefit può rafforzare posizionamento ESG.'],
+  scores:{similarity:4,risk:3,product:4,ai:5,funding:2,gtm:3,replicability:4},
+  caps:{machine:V.M,oee:V.W,downtime:V.M,energy:V.S,resource:V.M,scope12:V.M,scope3:V.W,productAlloc:V.M,predictive:V.S,optimization:V.S,copilot:V.N,genai:V.N,anomaly:V.S,digitalTwin:V.M,hardware:V.M,plug:V.W,selfInstall:V.W,sap:V.M,saas:V.M,pricing:V.W,roi:V.S,funding:V.W}
+},
+{
+  name:'40Factory', slug:'40factory', country:'Italia', city:'Piacenza', founded:'2018', employees:'~30-40', category:'OEM Industrial IoT + GenAI', badges:['Italian competitor','AI benchmark','OEM / white-label'], funding:'~5M EUR', round:'Series A, gennaio 2025', investors:'Gefran S.p.A., MFL Group, Bit Atlas, Cenciarini & Co.', markets:'Italia e Germania, focus OEM', customers:'MFL Group, OCME/AETNA, Goglio, MCM, Macchi, AQseptence, GEA, Geico Taikisha, Fincantieri',
+  one:'Piattaforma white-label per OEM che vogliono digitalizzare macchine vendute e offrire servizi data-driven.',
+  product:['MAT è piattaforma Industrial IoT white-label per costruttori di macchine.','MAT XR aggiunge AR/VR con Desys/Linkersys.','Wilson.ai è assistente generativo addestrato sui manuali macchina.','40Rocket aiuta OEM a servitizzare il business.','Canale: 40+ agenti commerciali, filiale Monaco per mercato OEM tedesco.'],
+  ai:['Wilson.ai è agente generativo su manuali PDF, report, Excel e knowledge base dell’OEM.','Gestisce fino al 45% delle richieste di assistenza annuali secondo claim aziendale.','MAT include anomaly detection e predictive maintenance.','Beta program con 16-20 aziende clienti.','Rilevante: GenAI specifica per dominio e ROI chiaro su assistenza tecnica.'],
+  customersResults:['70+ costruttori di macchine attivi.','Fincantieri come implementazione enterprise.','Fatturato 2024 >1,5M euro, 2025 atteso ~3M, CAGR 2021-2024 +50%.'],
+  fundingNotes:['Series A da 4M euro interamente sottoscritta da Gefran per 22%.','Esempio forte di corporate venture italiana.','Implicazione: corporate investor può portare capitale, competenza e distribuzione.'],
+  lessons:['Vendere agli OEM è mercato adiacente ad alta leva.','Beta program è modo giusto per costruire e vendere AI insieme.','Corporate venture può essere più strategico di VC puro.','Dati ESG possono essere raccontati come nuovo ricavo per clienti, non solo compliance.'],
+  scores:{similarity:4,risk:4,product:4,ai:4,funding:4,gtm:4,replicability:4},
+  caps:{machine:V.S,oee:V.M,downtime:V.M,energy:V.M,resource:V.W,scope12:V.W,scope3:V.M,productAlloc:V.W,predictive:V.M,optimization:V.M,copilot:V.S,genai:V.S,anomaly:V.M,digitalTwin:V.M,hardware:V.M,plug:V.M,selfInstall:V.M,sap:V.M,saas:V.M,pricing:V.M,roi:V.M,funding:V.M}
+},
+{
+  name:'Sensorfact', slug:'sensorfact', country:'Olanda', city:'Utrecht', founded:'2016/2017', employees:'250+ al momento exit', category:'Industrial Energy Management', badges:['European scale-up','Energy benchmark','Exit benchmark'], funding:'~48,4M USD', round:'Acquisita da ABB, Q1 2025', investors:'Blume Equity, FORWARD.one, Korys, SET Ventures, EIT InnoEnergy; exit ABB', markets:'40+ paesi europei, focus Olanda/Germania/Spagna', customers:'1.900+ PMI manifatturiere europee al momento acquisizione',
+  one:'Piattaforma europea di energy monitoring per PMI manifatturiere con sensori plug-and-play, software e AI, acquisita da ABB.',
+  product:['Sensori plug-and-play per elettricità, gas, acqua, aria compressa, temperatura e umidità.','Smart Software Platform cloud, AI Analytics, Predictive Maintenance.','SaaS hardware-enabled: abbonamento include sensori, software e supporto.','Self-install: cliente installa da solo i sensori.','Focus energy manager, plant manager e reparto tecnico, non CIO.'],
+  ai:['Energy Saving Recommender identifica sprechi, standby, inefficienze e opportunità tariffarie.','Predictive Maintenance AI da consumi anomali.','Resource Efficiency AI estesa a gas, acqua e aria compressa.','AI invisibile e prescrittiva, non copilot.','Rilevante: exit path europeo a gruppo industriale e multi-utility come evoluzione naturale.'],
+  customersResults:['Da 1.300 clienti nel 2023 a 1.900+ nel 2024/25.','250+ dipendenti al momento acquisizione.','PMI manifatturiere europee, esattamente mercato mid-market industriale.'],
+  fundingNotes:['Exit ABB nel 2025, terms non disclosed.','~8 anni da fondazione a exit, ~48M raccolti.','Dimostra che scale-up energy management europea può uscire verso colosso industriale.'],
+  lessons:['Self-install è acceleratore di crescita brutale.','Climate-tech moltiplica platea investor.','Multi-utility è evoluzione naturale dopo elettricità.','Leadership europea può essere più credibile che confronto con giganti USA.'],
+  scores:{similarity:4,risk:4,product:4,ai:4,funding:5,gtm:5,replicability:4},
+  caps:{machine:V.M,oee:V.M,downtime:V.M,energy:V.S,resource:V.S,scope12:V.M,scope3:V.M,productAlloc:V.M,predictive:V.S,optimization:V.M,copilot:V.N,genai:V.N,anomaly:V.S,digitalTwin:V.N,hardware:V.S,plug:V.S,selfInstall:V.S,sap:V.W,saas:V.S,pricing:V.S,roi:V.M,funding:V.S}
+},
+{
+  name:'Cognite', slug:'cognite', country:'Norvegia', city:'Lysaker / Oslo', founded:'2016', employees:'~840', category:'Industrial DataOps Platform', badges:['Global benchmark','Data infrastructure','AI benchmark'], funding:'~225M USD', round:'Series B / extensions 2020-2022; unicorno 2021', investors:'Aker ASA, TCV, Accel, Saudi Aramco, California Energy Commission', markets:'Global heavy industry, USA, Norvegia, Giappone, India', customers:'Aker BP, bp, Saudi Aramco, Mitsubishi Heavy Industries, Statnett, Alfa Laval, TechnipFMC, Celanese',
+  one:'Industrial DataOps platform per giganti asset-heavy che unifica sensori, ERP, manuali, 3D e dati impianto in un knowledge graph industriale.',
+  product:['Cognite Data Fusion è il layer Industrial DataOps.','Cognite Atlas AI è workbench low-code per agenti industriali.','Industrial Canvas integra dati 3D, time series, P&ID e manuali.','90+ extractors/connectors, API-first, cloud multi-vendor.','Enterprise SaaS pluriennale, implementazioni da mesi, non per PMI.'],
+  ai:['Industrial Knowledge Graph è base deterministica contro allucinazioni.','Atlas AI combina LLM, RAG e knowledge graph.','AI-driven contextualization mappa asset tra sistemi diversi.','Partnership NVIDIA NV-Tesseract per anomaly detection industriale.','Rilevante: qualità e contestualizzazione del dato prima del copilot.'],
+  customersResults:['Clienti oil&gas, power, utilities, heavy manufacturing.','ROI dichiarato Forrester TEI: 465% in casi analizzati.','Valutazione 2021: 1,6B USD.'],
+  fundingNotes:['Spin-off industriale Aker, poi crescita con TCV/Accel/Saudi Aramco.','Clienti che diventano investor.','Implicazione: non replicare la complessità, ma considerare logica knowledge graph e origine industriale.'],
+  lessons:['AI affidabile vale più di AI generica.','Industrial DataOps è categoria distinta da MES/IoT.','Il cliente fondatore è asset narrativo.','Per il target PMI, Marchiani richiede semplicità e accessibilità molto superiori rispetto a Cognite.'],
+  scores:{similarity:2,risk:2,product:5,ai:5,funding:5,gtm:4,replicability:1},
+  caps:{machine:V.S,oee:V.M,downtime:V.M,energy:V.M,resource:V.M,scope12:V.M,scope3:V.M,productAlloc:V.M,predictive:V.S,optimization:V.S,copilot:V.S,genai:V.S,anomaly:V.S,digitalTwin:V.S,hardware:V.NA,plug:V.W,selfInstall:V.N,sap:V.S,saas:V.S,pricing:V.W,roi:V.S,funding:V.S}
+},
+{
+  name:'Miraitek', slug:'miraitek', country:'Italia', city:'Milano', founded:'2018', employees:'~20-30', category:'Industrial IoT + Consulting', badges:['Italian competitor','Core competitive set','AI benchmark'], funding:'Undisclosed; Gellify + Azimut', round:'Aumento capitale 2021', investors:'Gellify, Azimut Libera Impresa SGR / Azimut Digitech Fund, Politecnico di Milano come supporto istituzionale', markets:'Italia, 11 paesi via installazioni/OEM', customers:'160+ impianti industriali connessi; clienti non ampiamente pubblicizzati',
+  one:'Spin-off Politecnico con piattaforma IoT industriale modulare e consulenza per PMI manifatturiere e OEM.',
+  product:['Moduli: Mirai4Machine, Production, Maintenance, Predictive, Quality/ZeroDefect, Energy, Tracking, UniversalEdge, Robin.','Vende sia a end user manifatturieri sia a costruttori di macchine.','Software + consulenza gestionale, roadmap, implementazione, change management e formazione.','Pricing dichiarato: 3k-50k euro per progetto.','Installazione Mirai4Machine dichiarata: meno di 45 minuti; 160+ impianti, 70k+ data point.'],
+  ai:['Mirai4Predictive per manutenzione predittiva.','Mirai4Energy per analytics energetico.','Robin è assistente AI generativo per operatori, manuali, checklist e know-how.','AI meno aggressiva nel marketing, più come abilitatore della trasformazione digitale.','Rilevante: competitor italiano più speculare per target, pricing e use case.'],
+  customersResults:['Risultati dichiarati: +15% produttività, -12% costi manutenzione, -11% fermi macchina, -20% consumi energetici.','160+ impianti in 11 paesi.','Forte credibilità grazie a Politecnico di Milano e Manufacturing Group.'],
+  fundingNotes:['Gellify ha acquisito il 30%; Azimut Digitech Fund come investitore.','Modello di accelerazione operativo, non VC puro.','Implicazione: partnership universitaria e moduli land-and-expand sono lezioni dirette.'],
+  lessons:['È lo specchio più fedele: Marchiani richiede una differenziazione chiara.','La differenza possibile sta su energia+ESG/CSRD, SAP e settori energivori.','Consulenza+software crea relazioni ma non scala esponenzialmente.','7 moduli indipendenti ma integrabili è una logica buona per PMI.'],
+  scores:{similarity:5,risk:5,product:4,ai:3,funding:3,gtm:4,replicability:5},
+  caps:{machine:V.S,oee:V.M,downtime:V.M,energy:V.S,resource:V.M,scope12:V.M,scope3:V.W,productAlloc:V.M,predictive:V.S,optimization:V.M,copilot:V.S,genai:V.S,anomaly:V.M,digitalTwin:V.W,hardware:V.M,plug:V.S,selfInstall:V.M,sap:V.M,saas:V.M,pricing:V.S,roi:V.S,funding:V.M}
+}
+];
+
+
+const sectorKeys = [
+  ['fb','Food & Beverage'], ['pack','Packaging / Plastica / Gomma'], ['auto','Automotive / Componentistica'], ['metalli','Metalli / Fonderie'], ['chimica','Chimica / Coatings'], ['pharma','Pharma / Life Sciences'], ['carta','Carta / Cartone'], ['vetro','Vetro / Ceramica / Building'], ['oem','OEM / Machinery'], ['facility','Facility / Infrastructure'], ['energy','Energy / Utilities'], ['logistica','Logistica / Supply Chain'], ['general','General manufacturing / PMI']
+];
+const SECTOR = {S:'Forte', M:'Presente', V:'Da verificare', N:'Non evidente'};
+const marchianiIndustries = {
+  core:['Food & Beverage'],
+  present:['Facility / Infrastructure'],
+  notVisible:['Packaging / plastica','Automotive / componentistica','Metalmeccanica / metalli','Chimica / coatings','Pharma / Life Sciences','Carta / cartone','Vetro / ceramica / building materials','OEM / machinery','Energy / utilities','Logistica / Supply Chain','General manufacturing / PMI'],
+  note:'Per Marchiani è marcato come “Forte” solo Food & Beverage, perché è il settore esplicitamente più consolidato nei materiali. Facility / Infrastructure è indicato come “Presente” sulla base del caso facility/retail citato. Tutti gli altri verticali sono “Da verificare” finché non emergono use case, clienti, metriche o pipeline specifiche.'
+};
+const industryProfiles = {
+  'sight-machine':{core:['Food & Beverage','Packaging','Automotive','Chimica / coatings','Carta / tissue','Vetro','Life sciences','Machine builders'], present:['Metalli','Energy / utilities','Agricoltura'], notVisible:['Facility / retail'], note:'Benchmark enterprise trasversale: utile per data foundation e copertura multi-impianto, meno per go-to-market PMI.', coverage:{fb:SECTOR.S,pack:SECTOR.S,auto:SECTOR.S,metalli:SECTOR.M,chimica:SECTOR.S,pharma:SECTOR.S,carta:SECTOR.S,vetro:SECTOR.S,oem:SECTOR.S,facility:SECTOR.N,energy:SECTOR.M,logistica:SECTOR.N,general:SECTOR.S}},
+  'braincube':{core:['Pulp & Paper','Building materials','Tires & elastomers','Food & Beverage','Mining & metals','Chimica'], present:['Pharma','Aerospace','Packaging'], notVisible:['Facility / retail','Logistica'], note:'Molto forte nei processi continui e batch, dove qualità, resa, energia e parametri di processo sono correlati.', coverage:{fb:SECTOR.S,pack:SECTOR.S,auto:SECTOR.M,metalli:SECTOR.S,chimica:SECTOR.S,pharma:SECTOR.M,carta:SECTOR.S,vetro:SECTOR.S,oem:SECTOR.M,facility:SECTOR.N,energy:SECTOR.M,logistica:SECTOR.N,general:SECTOR.S}},
+  'guidewheel':{core:['Plastica & packaging','Food & Beverage','Steel & metals','Automotive','Building materials','Consumer goods'], present:['Carta / tissue','Tessile / fibre'], notVisible:['Pharma regolato','Oil & Gas','Facility'], note:'Benchmark di installazione rapida in settori con molte macchine elettriche, legacy e bisogno immediato di uptime/OEE.', coverage:{fb:SECTOR.S,pack:SECTOR.S,auto:SECTOR.S,metalli:SECTOR.S,chimica:SECTOR.N,pharma:SECTOR.N,carta:SECTOR.M,vetro:SECTOR.S,oem:SECTOR.N,facility:SECTOR.N,energy:SECTOR.N,logistica:SECTOR.N,general:SECTOR.S}},
+  'zerynth':{core:['PMI manifatturiere italiane','Discrete manufacturing','Food & Beverage','Plastica','Metalmeccanica','Automotive','Costruzione macchine'], present:['Agritech','Logistica','Utility','Facility','Building materials'], notVisible:['Pharma regolato','Carta / pulp'], note:'Competitor orizzontale italiano molto vicino per geografia, target PMI, hardware + software + AI e integrazioni gestionali.', coverage:{fb:SECTOR.S,pack:SECTOR.S,auto:SECTOR.S,metalli:SECTOR.S,chimica:SECTOR.M,pharma:SECTOR.N,carta:SECTOR.N,vetro:SECTOR.M,oem:SECTOR.S,facility:SECTOR.M,energy:SECTOR.S,logistica:SECTOR.M,general:SECTOR.S}},
+  'oden-technologies':{core:['Paper / pulp / packaging','Wire & cable','Chemicals / inks / coatings','Estrusione plastica'], present:['Metalli / materiali','Building materials'], notVisible:['Food & Beverage generalista','Facility','OEM','Pharma'], note:'Benchmark di AI prescrittiva su processi continui e batch, non generalista su tutti i verticali.', coverage:{fb:SECTOR.N,pack:SECTOR.S,auto:SECTOR.N,metalli:SECTOR.M,chimica:SECTOR.S,pharma:SECTOR.N,carta:SECTOR.S,vetro:SECTOR.N,oem:SECTOR.N,facility:SECTOR.N,energy:SECTOR.N,logistica:SECTOR.N,general:SECTOR.M}},
+  'tulip':{core:['Pharma / biotech','Medical device','Industrial equipment','Automotive','Aerospace & defense','Electronics','Food & Beverage','Consumer goods','Luxury'], present:['Packaging','Metalli','Chimica'], notVisible:['Energy management industriale puro','Facility'], note:'Benchmark per UX, no-code, workflow operativi e adozione frontline; meno diretto su energia industriale.', coverage:{fb:SECTOR.S,pack:SECTOR.M,auto:SECTOR.S,metalli:SECTOR.M,chimica:SECTOR.M,pharma:SECTOR.S,carta:SECTOR.N,vetro:SECTOR.N,oem:SECTOR.S,facility:SECTOR.N,energy:SECTOR.N,logistica:SECTOR.N,general:SECTOR.S}},
+  'scops-ai':{core:['Pharma / medical device','Chimica','Manufacturing & automotive','Facility / infrastructure / buildings'], present:['Food & Beverage','Packaging','Vetro','OEM','Energy / utilities'], notVisible:['Carta / pulp','Logistica'], note:'Molto rilevante come entry-level energy/predictive kit con sensoristica wireless e focus su asset specifici.', coverage:{fb:SECTOR.M,pack:SECTOR.M,auto:SECTOR.S,metalli:SECTOR.M,chimica:SECTOR.S,pharma:SECTOR.S,carta:SECTOR.N,vetro:SECTOR.M,oem:SECTOR.M,facility:SECTOR.S,energy:SECTOR.M,logistica:SECTOR.N,general:SECTOR.S}},
+  'mipu':{core:['Food & Beverage','Pulp & Paper','Manufacturing','Chimica','Pharma','Energy / cogenerazione','Infrastructure'], present:['Automotive','Metalli','Packaging','Vetro / building','OEM'], notVisible:['Logistica pura'], note:'Benchmark italiano/europeo su AI fisica, manutenzione predittiva, energy optimization e process industry.', coverage:{fb:SECTOR.S,pack:SECTOR.M,auto:SECTOR.M,metalli:SECTOR.M,chimica:SECTOR.S,pharma:SECTOR.S,carta:SECTOR.S,vetro:SECTOR.M,oem:SECTOR.M,facility:SECTOR.S,energy:SECTOR.S,logistica:SECTOR.N,general:SECTOR.S}},
+  '40factory':{core:['OEM / costruttori di macchine','Packaging machinery','Macchine utensili','Estrusione','Automotive machinery','Plastica / gomma'], present:['Food & Beverage','Consumer goods','Metalli','Chimica','Vetro / building'], notVisible:['Pharma regolato','Facility','Energy utilities'], note:'Arena separata: non solo fabbriche end-user, ma machinery/OEM e servitizzazione del parco macchine installato.', coverage:{fb:SECTOR.M,pack:SECTOR.S,auto:SECTOR.S,metalli:SECTOR.M,chimica:SECTOR.M,pharma:SECTOR.N,carta:SECTOR.N,vetro:SECTOR.M,oem:SECTOR.S,facility:SECTOR.N,energy:SECTOR.N,logistica:SECTOR.N,general:SECTOR.M}},
+  'sensorfact':{core:['PMI manifatturiere europee','Food','Packaging','Plastica','Metallo','Process manufacturing','Energy/resource monitoring'], present:['Furniture / wood','Health products','Automotive aftermarket','Chimica / surface treatment','Carta','Vetro / building','Facility'], notVisible:['MOM complesso','Oil & Gas enterprise'], note:'Benchmark europeo più importante per energy/resource monitoring scalabile e hardware-enabled SaaS.', coverage:{fb:SECTOR.S,pack:SECTOR.S,auto:SECTOR.S,metalli:SECTOR.S,chimica:SECTOR.S,pharma:SECTOR.S,carta:SECTOR.M,vetro:SECTOR.M,oem:SECTOR.M,facility:SECTOR.M,energy:SECTOR.M,logistica:SECTOR.N,general:SECTOR.S}},
+  'cognite':{core:['Oil & Gas','Power & Utilities','Heavy industry','Chimica','Mining','Energy','Infrastruttura dati industriale'], present:['Manufacturing enterprise','Pharma','Shipping / supply chain','OEM heavy equipment','Infrastructure'], notVisible:['PMI manifatturiere','Food & Beverage mid-market','Retail/facility PMI'], note:'Benchmark aspirazionale per Industrial DataOps e knowledge graph in heavy-asset industries, non competitor diretto PMI.', coverage:{fb:SECTOR.N,pack:SECTOR.N,auto:SECTOR.M,metalli:SECTOR.S,chimica:SECTOR.S,pharma:SECTOR.S,carta:SECTOR.N,vetro:SECTOR.N,oem:SECTOR.M,facility:SECTOR.M,energy:SECTOR.S,logistica:SECTOR.M,general:SECTOR.M}},
+  'miraitek':{core:['PMI manifatturiere italiane','Meccanico','Assemblaggio industriale complesso','Chimico','OEM / costruttori di macchine'], present:['Food & Beverage','Packaging','Automotive','Metalli','End user manifatturieri'], notVisible:['Pharma regolato','Facility / retail','Carta / pulp'], note:'Specchio diretto di Marchiani per target PMI, approccio software + consulenza e moduli produzione/manutenzione/energia.', coverage:{fb:SECTOR.M,pack:SECTOR.M,auto:SECTOR.M,metalli:SECTOR.S,chimica:SECTOR.S,pharma:SECTOR.N,carta:SECTOR.N,vetro:SECTOR.N,oem:SECTOR.S,facility:SECTOR.N,energy:SECTOR.N,logistica:SECTOR.N,general:SECTOR.S}}
+};
+competitors.forEach(c=>{c.industries=industryProfiles[c.slug]||{core:[],present:[],notVisible:[],coverage:{},note:''};});
+const marchianiIndustryCoverage = {fb:SECTOR.S,pack:SECTOR.V,auto:SECTOR.V,metalli:SECTOR.V,chimica:SECTOR.V,pharma:SECTOR.V,carta:SECTOR.V,vetro:SECTOR.V,oem:SECTOR.V,facility:SECTOR.M,energy:SECTOR.V,logistica:SECTOR.V,general:SECTOR.V};
+const sectorOverlapRows = [
+  ['Food & Beverage','Braincube, Guidewheel, Sensorfact, Tulip, Zerynth, MIPU, Sight Machine','Alto','Coerente con la storia Marchiani, ma molto presidiato. Serve differenziazione su energia per prodotto, Scope 1/2 e integrazione industriale.'],
+  ['Pharma / Medical Device','Tulip, Scops.ai, MIPU, Braincube, Sight Machine','Medio/Alto','Ad alto valore ma richiede compliance, qualità dato e audit trail: non basta la dashboard.'],
+  ['Retail / Facility','Scops.ai, MIPU, Sensorfact','Medio','Arena più facility/energy che MOM: utile se il focus è monitoraggio risorse, meno se il core resta produzione.'],
+  ['Logistica','Zerynth in parte, Cognite/shipping enterprise','Basso/Medio','Da validare con use case specifici: non è il centro del peer set industriale.'],
+  ['Packaging / Plastica / Gomma','Guidewheel, Sensorfact, Oden, 40Factory, Scops.ai, Braincube, Zerynth','Alto','Forte domanda su OEE, energia, scarti e fermi; concorrenza significativa.'],
+  ['Carta / Cartone','Braincube, Oden, MIPU, Sight Machine, Sensorfact in parte','Medio/Alto','Ottimo fit per energia, processi continui, resa e dati Scope 1/2.'],
+  ['Ceramica / Vetro / Building materials','Braincube, Sight Machine, Guidewheel, Sensorfact in parte, Scops.ai in parte','Medio','Potenziale interessante per energivori italiani, ma serve validare delivery e casi specifici.'],
+  ['OEM / Machinery','40Factory, Miraitek, Sight Machine, Zerynth in parte','Medio/Alto','Arena separata: abilita servitizzazione e scala indiretta, ma buyer e prodotto cambiano.']
+];
+const processTypeRows = [
+  ['Food & Beverage','Batch / continuo / packaging','Qualità, scarti, energia, tracciabilità e richieste di filiera.','Braincube, Guidewheel, Sensorfact, Tulip, Zerynth, MIPU'],
+  ['Carta / Cartone','Continuo','Energia, velocità linea, rotture, resa, fermate e Scope 1/2.','Braincube, Oden, MIPU, Sight Machine'],
+  ['Plastica / Packaging','Discreto + continuo / estrusione','OEE, cicli, energia, scarti, runtime e packaging supply chain.','Guidewheel, Sensorfact, Oden, 40Factory, Scops.ai'],
+  ['Chimica / Coatings','Batch / continuo','Parametri di processo, qualità, energia, variabilità batch e ottimizzazione.','Braincube, Oden, MIPU, Scops.ai, Cognite'],
+  ['Pharma / Medical Device','Batch regolato / discrete regulated','Audit trail, compliance, qualità e procedure operative digitalizzate.','Tulip, Scops.ai, MIPU, Braincube'],
+  ['Automotive / Componentistica','Discreto / assembly','OEE, fermi, manutenzione, qualità e integrazione con sistemi OT/IT.','Zerynth, Guidewheel, Scops.ai, Sensorfact, Tulip'],
+  ['Ceramica / Vetro','Continuo / energivoro','Forni, consumi termici/elettrici, Scope 1/2, lotti e qualità.','Braincube, Sight Machine, Guidewheel, Sensorfact'],
+  ['OEM / Machinery','Parco macchine installato','Remote monitoring, servitizzazione, assistenza AI e nuovi ricavi data-driven.','40Factory, Miraitek, Sight Machine, Zerynth'],
+  ['Facility / Retail','Asset / utilities','Consumi, acqua, energia, manutenzione e anomalie su immobili/asset.','Scops.ai, Sensorfact, MIPU']
+];
+const sectorAttractivenessRows = [
+  ['Food & Beverage','Alta','Alta','Media/Alta','Alta','Alta','Coerente con esperienza Marchiani, ma affollato. Differenziare su dato prodotto/energia.'],
+  ['Packaging / Plastica / Gomma','Alta','Alta','Alta','Alta','Alta','Molto coerente con OEE, energia, scarti e filiera; competitor già forti.'],
+  ['Carta / Cartone','Alta','Medio/Alta','Alta','Alta','Alta','Fit elevato per processi continui, energia e Scope 1/2.'],
+  ['Ceramica / Vetro / Building materials','Potenzialmente alta','Media','Molto alta','Alta','Molto alta','Interessante per distretti energivori italiani; richiede validazione tecnica.'],
+  ['Pharma / Medical Device','Media/Alta','Alta','Media','Alta','Media/Alta','Ad alto valore, ma compliance e qualità dato sono prerequisiti.'],
+  ['Chimica / Coatings','Media/Alta','Alta','Alta','Alta','Media/Alta','Buon fit per batch/process optimization, ma richiede profondità di processo.'],
+  ['Automotive / Componentistica','Media/Alta','Alta','Media/Alta','Alta','Media','Rilevante per OEE/manutenzione; ciclo vendita e integrazione più strutturati.'],
+  ['Facility / Retail','Media','Media','Media','Media','Media','Coerente con monitoraggio risorse, ma meno distintivo se scollegato dalla produzione.'],
+  ['Logistica','Da validare','Bassa/Media','Media','Media','Bassa/Media','Serve chiarire use case reale e differenza rispetto a facility/asset monitoring.'],
+  ['OEM / Machinery','Media/Alta','Medio/Alta','Media','Media/Alta','Media/Alta','Arena separata con potenziale di scala indiretta, ma richiede offerta diversa.']
+];
+
+const aiRows = [
+  ['Sight Machine','Factory CoPilot, Namespace Manager, Automated Data Labeling, Operator Agent','GenAI, SLM, data labeling, digital twin agent','Query dati, standardizzazione nomi, etichettatura segnali, supporto operatori','Alta','Prima data foundation, poi AI affidabile'],
+  ['Braincube','CrossRank AI, Companion AI, Digital Twin per prodotto','Data mining proprietario, AI conversazionale, digital twin','Ottimizzazione parametri, root cause, replica ricette ottimali','Alta','Digital twin per prodotto è rilevante per Scope 1/2 per lotto'],
+  ['Guidewheel','Scout, automatic cycle counting, active learning','Anomaly detection, time series ML','Guasti da segnale elettrico, cicli, benchmark di piattaforma','Alta','AI stretta ma robusta su consumo elettrico'],
+  ['Zerynth','Zero AI Copilot, Edge AI','GenAI + RAG, edge ML','Domande sui dati, report, alert, configurazione dispositivi, anomalie','Media/Alta','Benchmark italiano diretto per AI industriale in lingua italiana'],
+  ['Oden Technologies','Process AI, Predictive Quality, Live ROI Estimator','ML su storico reale, predictive models','Parametri ottimali, qualità prima fine lotto, saving in euro','Alta','Best-run recommendation più tracciabile e difendibile in ottica audit per il prodotto'],
+  ['Tulip','Frontline Copilot, AI Composer, Tulip Vision','GenAI, computer vision, multimodal AI','Operatore, PDF-to-app, qualità visiva, trigger automatici','Alta','AI come capability diffusa, non add-on'],
+  ['Scops.ai','Anomaly Detection, Predictive Maintenance, Energy Forecasting','ML specialistico, clustering, outlier detection','Energia, vibrazioni, guasti asset specifici','Media','AI headless utile senza interfaccia conversazionale generica'],
+  ['MIPU','Behavioral Energy Models, NIA, neural predictive maintenance','Fisica + ML, optimization, neural networks','Budget energetico dinamico, orchestrazione energia, guasti','Alta','AI interpretabile e più tracciabile e difendibile in ottica audit per processi industriali'],
+  ['40Factory','Wilson.ai, MAT anomaly detection','GenAI su documenti, ML predittivo','Assistenza tecnica OEM, training, troubleshooting, guasti','Media/Alta','GenAI specifica per dominio con ROI chiaro'],
+  ['Sensorfact','Energy Saving Recommender, Predictive Maintenance, Resource Efficiency','ML su consumi e risorse','Sprechi, manutenzione da consumi anomali, multi-utility','Media/Alta','AI invisibile e prescrittiva per energia'],
+  ['Cognite','Industrial Knowledge Graph, Atlas AI, RAG industriale','Knowledge graph, LLM, RAG, contextualization','Agenti industriali senza allucinazioni, ricerca dati, anomaly detection','Alta','Qualità e contestualizzazione del dato prima del copilot'],
+  ['Miraitek','Robin, Mirai4Predictive, Mirai4Energy','GenAI su knowledge base, ML predittivo','Formazione operatori, manuali, guasti, energia','Media','Competitor italiano speculare; Robin/Wilson/Zero diventano must-have']
+];
+
+const otherPlayers = [
+  ['Plex','MES / MOM legacy','Global benchmark','Presente nel mapping, utile come riferimento MES ma non scheda deep dive.'],
+  ['Litmus','Industrial IoT connectivity','Infrastruttura & Data','Più infrastrutturale che comparable diretto.'],
+  ['PTC','Industrial IoT / ThingWorx','False comparable parziale','Piattaforma orizzontale, più ampia del caso Marchiani.'],
+  ['AWS IoT','Cloud / IoT infrastructure','False comparable','Layer infrastrutturale, non competitor prodotto su PMI.'],
+  ['Allentia','Industrial IoT connectivity','Infrastruttura & Data','Gateway/connectivity, non piattaforma completa ops+energy+ESG.'],
+  ['Factbird','OEE / production monitoring','International scale-up','Comparable su monitoring/OEE, ma meno su energia+ESG.'],
+  ['Evocon','OEE monitoring','International scale-up','Utile ma rischia di essere falso comparable se limitato a OEE tradizionale.'],
+  ['Metron','Energy / carbon analytics','International scale-up','Rilevante per energy e carbon accounting, meno per MOM/OEE.'],
+  ['CarbonChain','Carbon accounting','ESG & Carbon','Più corporate carbon platform, meno dato operativo di fabbrica.'],
+  ['Plan A','Corporate ESG','False comparable','Piattaforma ESG/corporate reporting, non layer OT/IT.'],
+  ['carbmee','Carbon accounting','ESG & Carbon','Rilevante come ESG/carbon, non come industrial operations.'],
+  ['nindustrial','Industrial energy management','IEMS','Presente in funding landscape come energy specialist.'],
+  ['Enjoyelec','Industrial energy management','IEMS','Presente nella mappatura player.'],
+  ['TesAR Group','Industrial software / integration','Core competitive set','Da validare con ricerca dedicata se serve maggiore dettaglio.']
+];
+
+
+
+const marchianiCaps = {machine:V.S,oee:V.S,downtime:V.M,energy:V.S,resource:V.S,scope12:V.S,scope3:V.M,productAlloc:V.M,predictive:V.W,optimization:V.W,copilot:V.N,genai:V.N,anomaly:V.W,digitalTwin:V.M,hardware:V.M,plug:V.W,selfInstall:V.W,sap:V.S,saas:V.W,pricing:V.W,roi:V.M,funding:V.W};
+const capabilityGroups = {
+  all: capabilityKeys.map(x=>x[0]),
+  product:['machine','oee','downtime','productAlloc','digitalTwin','sap'],
+  energy:['energy','resource','scope12','scope3','productAlloc'],
+  ai:['predictive','optimization','copilot','genai','anomaly','digitalTwin'],
+  deployment:['hardware','plug','selfInstall','sap'],
+  commercial:['saas','pricing','roi','funding']
+};
+const groupLabels = {all:'Tutte', product:'Prodotto', energy:'Energia / ESG', ai:'AI', deployment:'Deployment', commercial:'Business model'};
+const productGaps = [
+  ['Setup e time-to-value','Alta','Guidewheel, Zerynth, Sensorfact, Scops.ai','Il mercato premia prodotti che partono in ore o giorni. Per Marchiani serve un modulo entry-level più rapido o una delivery progressivamente standardizzata.'],
+  ['AI non ancora integrata in use case operativi','Medio/Alta','Zerynth, Oden, 40Factory, Miraitek','L’AI deve partire da setup, diagnosi fermi e anomaly detection, non da un copilot generico.'],
+  ['Modello commerciale e ricorrenza poco leggibili','Alta','Tulip, Sensorfact, Guidewheel','La transizione a logiche SaaS richiede pacchetti, moduli, attach rate e valore ricorrente più evidente.'],
+  ['evidenze di valore da formalizzare','Alta','Oden, MIPU, Guidewheel, Miraitek','I 70+ casi installati sono un asset solo se tradotti in KPI replicabili: OEE, energia, saving, payback, adozione.'],
+  ['UX e self-service','Media','Tulip, Miraitek, Zerynth','I prodotti più scalabili riducono dipendenza da consulenza e danno configurabilità a plant manager e operatori.'],
+  ['Evidence package ESG','Media/Alta','Braincube, Cognite, Sensorfact','Il dato Scope 1/2 è differenziante solo se tracciabile, riconciliabile e presentabile in ottica assurance.']
+];
+const gapEvidenceMap = {
+  'Setup e time-to-value':'I benchmark plug-and-play comunicano attivazioni rapide e minore dipendenza da setup progettuale.',
+  'AI non ancora integrata in use case operativi':'I player più evoluti integrano AI in data mapping, diagnosi fermi, anomaly detection, raccomandazioni e supporto operativo.',
+  'Modello commerciale e ricorrenza poco leggibili':'I modelli SaaS/hardware-enabled più maturi rendono più chiari pacchetti, moduli e ricorrenza.',
+  'evidenze di valore da formalizzare':'I competitor comunicano metriche dichiarate su saving, produttività, runtime, clienti e payback.',
+  'UX e self-service':'Le soluzioni più scalabili riducono dipendenza da consulenza e aumentano configurabilità per utenti operativi.',
+  'Evidence package ESG':'La differenziazione ESG richiede fonti, timestamp, perimetro, riconciliazione e audit trail, non solo calcolo o report.'
+};
+const gapRows = productGaps.map(([area, priority, benchmark, implication]) => [area, gapEvidenceMap[area] || 'Area emersa dal confronto competitivo e da qualificare rispetto al caso Marchiani.', benchmark, implication, priority]);
+
+const clusters = [
+  {name:'Competitor diretti italiani', desc:'Player più vicini per geografia, target PMI/manufacturing e modello prodotto+servizio.', slugs:['zerynth','scops-ai','mipu','40factory','miraitek']},
+  {name:'Scale-up europee rilevanti', desc:'Benchmark europei su energy, industrial AI e modelli hardware-enabled/SaaS.', slugs:['braincube','sensorfact']},
+  {name:'Benchmark funzionali globali', desc:'Player utili per capire time-to-value, AI prescrittiva e user experience industriale.', slugs:['sight-machine','guidewheel','oden-technologies','tulip']},
+  {name:'Benchmark aspirazionale / data infra', desc:'Riferimento per Industrial DataOps, knowledge graph e AI affidabile, non competitor diretto per PMI.', slugs:['cognite']}
+];
+const navSections = [
+  ['overview','Sintesi executive','Dashboard'],
+  ['marchiani','Profilo Marchiani','Dashboard'],
+  ['landscape','Scenario competitivo','Dashboard'],
+  ['proximity-benchmark','Prossimità e benchmark','Dashboard'],
+  ['industries','Analisi settori','Dashboard'],
+  ['product-comparison','Confronto prodotto','Dashboard'],
+  ['ai-hub','AI e automazione','Dashboard'],
+  ['scalability-capital','Scalabilità e capitale','Dashboard'],
+  ['deep-dives','Schede competitor','Dashboard'],
+  ['glossary','Glossario operativo','Dashboard']
+];
+
+const arenaLayers = [
+  ['Acquisizione dati / connettività OT','Sight Machine, Cognite, Litmus, Allentia, Zerynth, Marchiani','Fondazione tecnica per raccogliere e normalizzare il dato di fabbrica.'],
+  ['Monitoraggio macchine / OEE','Marchiani, Guidewheel, Zerynth, Miraitek, 40Factory, Factbird, Evocon','Layer operativo più vicino a produzione, stato macchina e analisi fermi.'],
+  ['Energia e risorse','Marchiani, Sensorfact, MIPU, Scops.ai, Guidewheel, Metron','Area chiave per costo operativo, efficienza energetica e dati Scope 1/2.'],
+  ['Predittivo e ottimizzazione','Braincube, Oden, MIPU, Guidewheel, Scops.ai, Sensorfact','Passaggio dal dato descrittivo alla raccomandazione e al rischio operativo anticipato.'],
+  ['Dato ESG / carbon data industriale','Marchiani, Sensorfact, Braincube, Cognite, Metron, carbmee','Connessione tra dato operativo, audit trail e supporto a rendicontazione.'],
+  ['AI / Copilot industriale','Sight Machine, Zerynth, Tulip, 40Factory, Miraitek, Cognite','Interfaccia conversazionale o agentica sopra dati industriali strutturati.'],
+  ['Reporting corporate / carbon accounting','Plan A, CarbonChain, carbmee','Layer più corporate; utile come domanda a valle, ma meno vicino al dato macchina.']
+];
+
+const leaderRows = [
+  ['Setup rapido','Guidewheel, Zerynth, Scops.ai, Sensorfact','La frizione installativa è un fronte competitivo primario.'],
+  ['Copilot / GenAI industriale','Zerynth, Sight Machine, Tulip, 40Factory, Miraitek, Cognite','Il copilot è rilevante solo se poggia su dati strutturati e knowledge base affidabile.'],
+  ['Energy monitoring','Sensorfact, MIPU, Scops.ai, Guidewheel, Marchiani','L’energia è già un campo competitivo maturo, soprattutto in Europa.'],
+  ['Allocazione per prodotto/lotto','Braincube, Oden, Marchiani','Il livello prodotto/lotto è il più utile per ESG, costing e raccomandazioni operative.'],
+  ['Industrial data foundation','Sight Machine, Cognite','La qualità del dato precede l’AI: normalizzazione, contestualizzazione e auditabilità.'],
+  ['evidenze di valore pubblica','Oden, Guidewheel, Braincube, MIPU, Miraitek','I benchmark comunicano saving, aumento output, riduzione fermi o tempi di installazione.']
+];
+
+
+const competitorProximity = {
+  'zerynth': {level:'Molto alta', role:'Peer italiano diretto', follow:'Plug-and-play industriale, Edge AI, AI Copilot in italiano, integrazione SAP/ERP e go-to-market PMI.', caution:'Non ridurre Marchiani a una pura piattaforma IIoT/hardware: il punto distintivo resta la convergenza tra MOM, OEE, energia e dato industriale.', decision:'Modulo di ingresso, AI operativa e go-to-market italiano'},
+  'scops-ai': {level:'Alta', role:'Benchmark italiano su energia, sensori e manutenzione predittiva', follow:'Starter kit, sensoristica rapida, anomaly detection energia e manutenzione predittiva su asset specifici.', caution:'È meno vicino a una piattaforma MOM/OEE completa: utile per il modulo di ingresso, non per tutto il posizionamento.', decision:'Setup rapido, modulo energia/manutenzione e AI feasibility'},
+  'mipu': {level:'Media / alta', role:'Benchmark tecnico su AI industriale, energia e predittivo', follow:'Approccio fisica + machine learning, modelli energetici comportamentali e credibilità ingegneristica.', caution:'Rischio di modello troppo engineering-heavy se Marchiani vuole aumentare standardizzazione e scalabilità commerciale.', decision:'AI feasibility, anomaly detection energia e manutenzione predittiva'},
+  '40factory': {level:'Media / alta', role:'Benchmark italiano su OEM, dati macchina e servitizzazione', follow:'Software industriale per machine builders, assistenza AI, remote monitoring e nuovi ricavi data-driven.', caution:'Il buyer OEM è diverso dal buyer industriale end-user: non va confuso con il core go-to-market iniziale di Marchiani.', decision:'Canale OEM opzionale, servitizzazione e packaging dati macchina'},
+  'miraitek': {level:'Media / alta', role:'Peer italiano su manufacturing analytics, OEE e predittivo', follow:'Analytics di produzione, manutenzione predittiva e posizionamento manifatturiero italiano.', caution:'La componente energia/ESG appare meno centrale rispetto alla tesi Marchiani: il confronto è forte su produzione, meno su sustainability data.', decision:'Benchmark produzione/OEE e proof-of-value'},
+  'guidewheel': {level:'Media', role:'Benchmark su time-to-value, produzione + energia e climate narrative', follow:'Attivazione rapida, lettura elettrica non invasiva, OEE + energia e narrativa climate-tech per investitori.', caution:'È meno profondo su integrazione OT/IT e MOM: Marchiani non deve sacrificare il proprio vantaggio industriale per imitare la semplicità estrema.', decision:'Riduzione frizione di setup, primo valore misurabile e capital story'},
+  'sensorfact': {level:'Media', role:'Benchmark europeo su energy management scalabile', follow:'Self-install, energy saving, modello scalabile su PMI manifatturiere ed exit industriale.', caution:'È energy-first, non MOM/OEE completo: da seguire per energia e modello, non come sostituto del posizionamento Marchiani.', decision:'Pacchetto energia, ricorrenza e capital/exit narrative'},
+  'braincube': {level:'Media come benchmark', role:'Benchmark su AI industriale profonda e digital twin per prodotto', follow:'Digital twin per prodotto/batch, process optimization e raccomandazioni su variabili produttive.', caution:'Target e setup sono più enterprise/process industry: non è il peer commerciale più diretto per Marchiani.', decision:'Allocazione prodotto/lotto, Scope 1/2 e best-run recommendation'},
+  'oden-technologies': {level:'Media / bassa', role:'Benchmark su AI prescrittiva e ROI operativo', follow:'Process AI, predictive quality, live ROI estimator e raccomandazioni operative per l’operatore.', caution:'Da imitare solo quando lo storico dati è solido: raccomandazioni prescrittive premature rischiano di essere non difendibili.', decision:'AI operativa, best-run recommendation e metriche di valore'},
+  'tulip': {level:'Bassa / media', role:'Benchmark su app modulari, frontline operations e packaging AI', follow:'Low-code app, AI Composer, Vision, Copilot e monetizzazione tramite capability AI diffuse.', caution:'Non è una piattaforma energy-aware manufacturing: utile per packaging e UX, non per definire il prodotto core Marchiani.', decision:'Packaging commerciale, UX, moduli e monetizzazione AI'},
+  'sight-machine': {level:'Bassa come competitor, alta come benchmark', role:'Benchmark su data foundation industriale', follow:'Normalizzazione dati, namespace manager, data labeling, AI su dati strutturati e partnership industriali.', caution:'Target enterprise globale: non va usato come comparabile commerciale diretto per il mid-market italiano.', decision:'Data foundation, AI di setup e architettura dati'},
+  'cognite': {level:'Bassa come competitor, alta come benchmark infrastrutturale', role:'Benchmark su industrial data infrastructure e RAG industriale', follow:'Industrial knowledge graph, contextualization, RAG e agenti industriali su dati affidabili.', caution:'È troppo infrastrutturale e enterprise per essere un peer diretto: utile come direzione di lungo periodo.', decision:'Industrial data layer, knowledge graph e AI affidabile'}
+};
+
+const proximityRankingRows = [
+  [1,'Zerynth','Molto alta','PMI manifatturiere italiane, macchine, energia, OEE, AI e integrazione ERP/SAP','Più plug-and-play e con AI più già comunicata come prodotto','Peer da monitorare più da vicino'],
+  [2,'Scops.ai / Quick Algorithm','Alta','Energia, sensori, predictive maintenance e installazione rapida','Meno MOM/OEE e meno piattaforma industriale completa','Benchmark per starter kit e modulo di ingresso'],
+  [3,'MIPU Predictive Hub','Media / alta','Energia, manutenzione predittiva, AI fisica + ML, credibilità industriale','Più orientata a engineering/predittivo che a piattaforma MOM modulare','Benchmark tecnico per AI affidabile'],
+  [4,'40Factory','Media / alta','Software industriale italiano, dati macchina, AI e servitizzazione','Più orientata a OEM e machine builders','Benchmark per canale OEM e ricavi data-driven'],
+  [5,'Miraitek','Media / alta','Manufacturing analytics, OEE, predittivo e integrazione industriale','Meno evidente la componente energia/ESG come asse centrale','Peer italiano su produzione e manutenzione'],
+  [6,'Guidewheel','Media','Produzione + energia, OEE, setup rapido e AI su segnale elettrico','Meno profondità OT/IT e meno MOM','Benchmark per time-to-value e climate narrative'],
+  [7,'Sensorfact','Media','Energy management industriale, PMI europee e modello scalabile','Non è piattaforma MOM/OEE completa','Benchmark per energy package, self-install ed exit industriale'],
+  [8,'Braincube','Media come benchmark','AI industriale, digital twin per prodotto, process optimization','Target più enterprise/process industry e setup più lungo','Benchmark per prodotto/lotto, energia e qualità'],
+  [9,'Oden Technologies','Media / bassa','AI prescrittiva, predictive quality e ROI operativo','Più verticale su process AI e qualità/scarti','Benchmark per AI operativa avanzata'],
+  [10,'Tulip','Bassa / media','Frontline operations, app modulari, AI/vision/copilot','Low-code/frontline, non energy-aware manufacturing','Benchmark per packaging, UX e monetizzazione AI'],
+  [11,'Sight Machine','Bassa come competitor, alta come benchmark','Data foundation, namespace, data labeling e AI industriale','Target Fortune 500/global enterprise','Benchmark architetturale per dati e AI'],
+  [12,'Cognite','Bassa come competitor, alta come benchmark infrastrutturale','Industrial knowledge graph, RAG industriale, data infrastructure','Troppo enterprise e infrastrutturale','Benchmark di lungo periodo sul data layer']
+];
+
+const benchmarkThemeRows = [
+  ['Setup rapido / time-to-value','Guidewheel, Zerynth, Scops.ai, Sensorfact','Riduzione della frizione installativa e primo valore misurabile in tempi brevi.','Creare un modulo entry-level più rapido, anche se inizialmente meno completo del prodotto core.','Alta'],
+  ['Data foundation industriale','Sight Machine, Cognite','Normalizzazione, contestualizzazione e interrogabilità del dato industriale.','Prima strutturare dati macchina/energia, poi costruire AI e Copilot sopra dati affidabili.','Media'],
+  ['AI su dati industriali','Sight Machine, Zerynth, Cognite','AI/RAG su dati strutturati e knowledge base, non chatbot generici.','Usare l’AI per mapping dati, diagnosi, anomalie e interrogazione controllata.','Alta'],
+  ['AI operativa / prescrittiva','Oden, Braincube, MIPU','Raccomandazioni operative, parametri ottimali, cause probabili e best-run.','Evolvere verso best-run recommendation solo dopo storico dati affidabile.','Media'],
+  ['Energia + produzione','Guidewheel, Sensorfact, MIPU','Collegamento tra efficienza produttiva, consumi e saving.','Non vendere energia come modulo isolato: collegarla a OEE, linea, prodotto e OPEX.','Alta'],
+  ['Energy management scalabile','Sensorfact','Packaging semplice, self-install, saving energetici e traiettoria di exit industriale.','Costruire un pacchetto energia chiaro e misurabile, senza perdere il core manufacturing.','Media'],
+  ['Digital twin prodotto/lotto','Braincube, Oden','Collegamento tra processo, batch/prodotto, qualità, consumi e parametri operativi.','Usare il livello prodotto/lotto come ponte tra performance, energia, Scope 1/2 e costo.','Media'],
+  ['Go-to-market italiano','Zerynth, Scops.ai, 40Factory, MIPU, Miraitek','Linguaggio operativo, PMI, integrazioni ERP/SAP e credibilità industriale locale.','Rendere il posizionamento Marchiani più leggibile per buyer italiani e partner industriali.','Alta'],
+  ['Funding story / capital narrative','Guidewheel, Sensorfact, Zerynth','Capitali industry-tech, climate-tech o strategici legati a energia, dati e scalabilità.','Raccontare Marchiani come energy-aware manufacturing platform, non come MES tradizionale.','Media'],
+  ['Partnership industriale','Zerynth, Braincube, Sight Machine, Sensorfact','Uso di partner tecnologici, industriali o corporate per credibilità e distribuzione.','Valutare corporate/partner come leva più coerente del VC SaaS puro nella prima fase.','Media']
+];
+
+const proximityQuadrants = [
+  ['Vicini e prioritari','Player da monitorare come peer comparabili perché più vicini per geografia, buyer o funzionalità.',['Zerynth','Scops.ai','MIPU','40Factory','Miraitek']],
+  ['Meno vicini ma benchmark forti','Player non direttamente comparabili, ma utili per capire come evolvono AI, data foundation, energia e packaging.',['Guidewheel','Sensorfact','Braincube','Oden','Sight Machine','Tulip','Cognite']],
+  ['Vicini solo su una capability','Player da leggere per singole funzioni, evitando di trasformarli in competitor totali.',['Sensorfact','40Factory','Scops.ai','Miraitek']],
+  ['Aspirazionali / falsi comparabili','Player utili per direzione e architettura, ma non per misurare Marchiani oggi.',['Cognite','Sight Machine','Tulip','Braincube']]
+];
+
+const proximityImplicationRows = [
+  ['Peer italiano più vicino','Zerynth','Confrontare time-to-value, AI Copilot, integrazione SAP/ERP e go-to-market PMI.','Modulo di ingresso, AI e posizionamento italiano'],
+  ['Setup rapido e primo valore','Guidewheel, Scops.ai, Sensorfact','La semplicità di attivazione è una dimensione competitiva, non solo tecnica.','Riduzione frizione di delivery'],
+  ['Energia come leva commerciale','Sensorfact, Guidewheel, MIPU','Il monitoraggio energia va collegato a produzione, OPEX e dati Scope 1/2.','Packaging energia + OEE'],
+  ['AI utile prima del Copilot','Sight Machine, Oden, MIPU, Braincube','L’AI deve partire da normalizzazione dati, diagnosi fermi, anomalie e raccomandazioni basate su storico reale.','AI use case selection'],
+  ['Prodotto/lotto e Scope 1/2','Braincube, Oden','Il livello prodotto/lotto è il ponte tra performance, consumi, qualità e filiera.','Allocazione dati e sustainability data layer'],
+  ['Packaging e monetizzazione','Tulip, Sensorfact, Zerynth','Le piattaforme scalabili rendono semplici moduli, pacchetti, add-on e valore ricorrente.','Pricing, packaging e ricorrenza'],
+  ['Data layer di lungo periodo','Sight Machine, Cognite','La qualità del dato industriale abilita AI affidabile, audit trail e interoperabilità.','Industrial data company thesis']
+];
+
+
+const proofRows = [
+  ['Sight Machine','-7% tempo ciclo; -50% tempo attivazione','Asian Paints; IPG','Metriche dichiarate in casi cliente.'],
+  ['Braincube','+12% velocità produzione; 40M USD risparmi; +25% throughput','Golbey; ofi','Metriche dichiarate dall’azienda/clienti.'],
+  ['Guidewheel','40-41% miglioramento runtime; 47k USD fermo evitato','Clienti packaging/automotive','Metriche dichiarate.'],
+  ['Zerynth','Fino a -70% fermi non pianificati; fino a -40% energia','Clienti manifatturieri italiani','Claim dichiarati.'],
+  ['Oden Technologies','>85% accuratezza in 48h; >95% in 4 settimane; +40% velocità linea','Clienti processo continuo','Metriche dichiarate.'],
+  ['MIPU','15-20% riduzione costi energia; 98% previsione guasti; 1,2M euro impatto primo mese','Cartiera; cogenerazione aeroporto','Metriche dichiarate/casi pubblici.'],
+  ['40Factory','45% richieste assistenza gestibili da Wilson.ai; CAGR +50%','OEM industriali','Metriche dichiarate.'],
+  ['Sensorfact','1.900+ clienti; acquisizione ABB 2025','PMI manifatturiere europee','Metriche business dichiarate.'],
+  ['Miraitek','+15% produttività; -12% costi manutenzione; -20% consumi','PMI/OEM manifatturieri','Metriche dichiarate.']
+];
+
+const glossaryRows = [
+  ['MES','Manufacturing Execution System: sistema per gestire e monitorare l’esecuzione produttiva.'],
+  ['MOM','Manufacturing Operations Management: livello più ampio del MES, include performance, qualità, manutenzione e operation.'],
+  ['OEE','Overall Equipment Effectiveness: indicatore di efficienza complessiva degli impianti.'],
+  ['IEMS','Industrial Energy Management System: software per monitorare e ottimizzare consumi energetici industriali.'],
+  ['Scope 1 / 2 / 3','Categorie di emissioni: dirette, indirette da energia acquistata, indirette lungo la catena del valore.'],
+  ['RAG','Retrieval Augmented Generation: tecnica che collega un modello linguistico a dati/documenti specifici prima di rispondere.'],
+  ['Copilot','Interfaccia AI conversazionale o assistente operativo che aiuta utenti e operatori a interrogare dati e procedure.'],
+  ['Digital twin','Rappresentazione digitale di asset, linea, processo o prodotto; può includere dati storici e real-time.'],
+  ['Anomaly detection','Rilevazione automatica di comportamenti fuori norma rispetto a baseline storiche o dinamiche.'],
+  ['Predictive maintenance','Previsione dei guasti o delle necessità manutentive usando segnali macchina, dati storici e modelli.'],
+  ['Time-to-value','Tempo necessario per ottenere il primo valore misurabile dopo l’avvio del progetto.'],
+  ['Standardizzazione prodotto','Capacità di trasformare un progetto custom in moduli ripetibili, vendibili e implementabili con meno effort.']
+];
+
+const methodRows = [
+  ['Dato osservato','Informazioni disponibili da materiali interni, schede competitor e claim pubblici raccolti.','Serve a distinguere ciò che è emerso dalle fonti da ciò che è interpretazione.'],
+  ['Lettura competitiva','Interpretazione del significato competitivo del dato osservato.','Serve a capire cosa indica un pattern di mercato, senza trasformarlo subito in decisione.'],
+  ['Implicazione per Marchiani','Effetto potenziale sul caso Marchiani: prodotto, delivery, AI, ESG, capitale o go-to-market.','Serve a rendere la dashboard uno strumento di discussione founder/board.']
+];
+const confidenceLegend = [
+  ['Alta','Dato interno, documento ufficiale o informazione direttamente supportata dai materiali disponibili.'],
+  ['Media','Dato pubblico ricorrente o claim aziendale coerente, ma non verificato indipendentemente.'],
+  ['Bassa','Stima, claim commerciale forte, dato incompleto o elemento da validare prima di usarlo in decisioni critiche.']
+];
+const evidenceMapRows = [
+  ['Marchiani combina produzione, OEE, energia e dati Scope 1/2 nello stesso perimetro.','La convergenza operations-energy-data è il nucleo competitivo più interessante.','Raccontare il prodotto come infrastruttura dati industriale, non come MES tradizionale né come ESG platform.','Alta'],
+  ['I benchmark più rapidi spingono installazione in ore/giorni: Guidewheel, Zerynth, Scops.ai, Sensorfact.','La frizione installativa è già un fronte competitivo autonomo.','Chiarire se la delivery Marchiani genera valore superiore o se serve un modulo entry-level più rapido.','Media'],
+  ['Molti competitor comunicano AI già integrata nel prodotto: copilot, anomaly detection, predictive maintenance, data labeling.','L’AI è diventata parte del linguaggio competitivo, ma non ogni AI è differenziante.','Priorità ad AI su setup, diagnosi, energia e audit trail, non interfaccia conversazionale a basso impatto se isolata.','Media'],
+  ['I competitor comunicano saving, ROI, clienti, tempi e metriche operative.','Il mercato premia evidenze di valore leggibile e comparabile.','Trasformare i casi installati in KPI standard: OEE, fermi, energia, saving, payback.','Media'],
+  ['Il dato ESG corporate è a valle; Marchiani è più vicino alla fonte industriale del dato.','La vera opportunità è alimentare rendicontazione e filiera con dati primari misurati e riconciliati.','Posizionare il dato Scope 1/2 come evidence layer operativo, non come reporting platform.','Alta']
+];
+const realityRows = [
+  ['Monitoraggio macchine','Presente','Standard/da qualificare','Base del prodotto: stato macchina, eventi linea, input produttivi.','Alta'],
+  ['OEE e performance','Presente','Standard/da qualificare','OEE, performance macchina e diagnosi fermo sono capability dichiarate.','Alta'],
+  ['Monitoraggio energia','Presente','Standard/custom da distinguere','Consumi energetici e idrici nel layer resource & sustainability data.','Alta'],
+  ['Allocazione per prodotto/lotto','Potenziale / parziale','Da validare','Materiali indicano emissione/consumo del singolo prodotto; serve distinguere misurato, calcolato, stimato.','Media'],
+  ['Insight prescrittivi','Emergente','Consulenziale / non ancora standardizzato','Gli insight sembrano oggi più consulenziali che prodotto standard.','Media'],
+  ['AI integrata nel prodotto','Non strutturata','Non presente / ricerca','Risulta una linea di ricerca, non una capability già vendibile.','Alta'],
+  ['Integrazione SAP / ERP','Presente','Standard/da qualificare','Integrazione SAP citata come capability.','Alta'],
+  ['Self-install / plug-and-play','Debole','Da validare','Delivery indicativa circa 60 giorni, sensoristica non core.','Media'],
+  ['Modello commerciale ricorrente','Debole / in evoluzione','Da chiarire','Fee ricorrente emersa come bassa; modello in evoluzione verso logica SaaS.','Media']
+];
+const timeValueRows = [
+  ['Marchiani','Circa 60 giorni','Delivery progettuale/modulare con integrazione industriale','Alta dipendenza da contesto cliente, sensori e integrazioni','Dato interno da validare su media/min/max','Media'],
+  ['Guidewheel','Poche ore / 1-2 giorni','Sensore clamp-on su cavo elettrico','Bassa: non tocca PLC/IT','Claim aziendale','Media'],
+  ['Zerynth','Meno di 3 ore per connettere una macchina','Edge device + piattaforma IoT','Media: hardware proprietario + API/ERP','Claim aziendale','Media'],
+  ['Scops.ai','Circa 20 minuti al primo dato','Starter kit sensori wireless LoRaWAN','Bassa/media: gateway e cloud proprietario','Claim aziendale','Media'],
+  ['Sensorfact','Self-install','Sensori plug-and-play multi-utility','Bassa/media: installazione autonoma cliente','Claim aziendale','Media'],
+  ['Braincube','3-8 mesi','Data-first + modelli su processi complessi','Alta: richiede infrastruttura dati matura','Claim aziendale','Media'],
+  ['Oden Technologies','48h modello >85%, 4 settimane >95%','SaaS turnkey con modelli in fabbrica','Media/alta: team Oden e dati storici','Claim aziendale','Media']
+];
+const aiUsefulnessRows = [
+  ['Auto-mapping dati macchina','Molto alto','Medio/alto','Basso/medio','Alta','Riduce setup e costo delivery; pattern già osservato in Sight Machine.'],
+  ['Classificazione fermi','Alto','Medio','Medio','Alta','Evoluzione naturale di OEE e diagnosi fermo.'],
+  ['Anomaly detection energetica','Alto','Medio','Medio','Alta','Combina consumi, linea, turno, lotto e baseline dinamiche.'],
+  ['Best-run recommendation','Molto alto','Medio/basso','Medio/alto','Media','Richiede storico pulito ma può diventare differenziante e più tracciabile e difendibile in ottica audit.'],
+  ['Evidence package ESG','Alto','Medio','Medio','Media','Valorizza Scope 1/2 come dato industriale difendibile.'],
+  ['Copilot conversazionale','Medio','Medio','Alto','Bassa/media','Utile solo dopo data foundation, RAG e audit trail.'],
+  ['Benchmark cross-cliente','Molto alto','Basso','Alto','Futura','Potente ma richiede governance dati, anonimizzazione, massa critica e consenso clienti.']
+];
+const valueEvidenceRows = [
+  ['OEE / performance','Oden: +40% velocità linea; Miraitek: +15% produttività','OEE e performance presenti, KPI cliente da codificare','Da funzionalità a prova di valore comparabile','Media'],
+  ['Fermi macchina','Zerynth: fino a -70% fermi; MIPU: 98% previsione guasti','Diagnosi fermo presente, saving da rendere esplicito','Misurare riduzione downtime e valore economico per linea','Media'],
+  ['Energia','Sensorfact/Guidewheel/MIPU comunicano saving e ottimizzazioni','Monitoraggio energia presente','Collegare consumi a saving e payback','Media'],
+  ['Time-to-value','Guidewheel, Zerynth, Scops.ai comunicano ore/giorni','Delivery Marchiani circa 60 giorni','Difendere valore superiore o creare ingresso rapido','Media'],
+  ['AI adoption','Oden: 80%+ adozione spontanea dichiarata','AI non strutturata','Definire primo use case misurabile, non AI generica','Media'],
+  ['ESG / auditabilità','Carbon/ESG platform a valle; Braincube/Oden su prodotto/lotto','Dato Scope 1/2 vicino alla fonte','Chiarire audit trail e perimetro dati','Alta']
+];
+const buyerBudgetRows = [
+  ['Line visibility / OEE','Plant manager, Operations director','Produzione / miglioramento continuo','Visibilità stato linea, fermi e perdite operative.'],
+  ['Downtime e performance loss','Responsabile produzione, manutenzione','OPEX produzione / manutenzione','Riduzione fermi e diagnosi cause ricorrenti.'],
+  ['Energy monitoring','Energy manager, CFO, Operations','OPEX energia / efficienza energetica','Misurare e ridurre consumo per macchina, linea o sito.'],
+  ['Energy-to-product allocation','CFO, Operations, controllo di gestione','Activity-based costing / industrial controlling','Allocare consumi e costi a prodotto, lotto o linea.'],
+  ['Dato Scope 1/2','Sustainability manager, CFO, ESG reporting','Compliance / sostenibilità','Dato primario tracciabile per rendicontazione e assurance.'],
+  ['Richieste di filiera / Scope 3 clienti','Sales, Sustainability, Key account','Commerciale / supply chain compliance','Difendere relazioni cliente con dati industriali granulari.'],
+  ['Integrazione ERP/SAP','IT/OT manager, CIO, Operations','Digital transformation / sistemi aziendali','Riconciliare dati macchina, produzione e sistemi gestionali.']
+];
+const verticalFitRows = [
+  ['Food & Beverage','Media','Alta','Alta se già casi','Alta','Settore già vicino a Marchiani; utile per replicabilità e filiera.'],
+  ['Packaging / plastica','Alta','Alta','Alta','Alta','Buon fit con energia, OEE, lotti e pressione supply chain.'],
+  ['Carta / cartone','Alta','Alta','Media/alta','Media/alta','Benchmark Braincube/MIPU mostrano valore su processi energivori.'],
+  ['Ceramica / vetro / laterizi','Molto alta','Media/alta','Da validare','Alta','Forti driver energia; serve validazione tecnica verticale.'],
+  ['Fonderie / metallurgia','Molto alta','Media','Da validare','Media','Alto valore energia, complessità tecnica e cicli vendita da valutare.'],
+  ['Pharma','Media','Alta compliance','Buona ma regolata','Media','Potenziale valore dati/processi, ma richiede requisiti qualità e compliance.'],
+  ['Retail / facility','Media','Media','Laterale','Bassa/media','Caso interessante ma meno core rispetto al manifatturiero produttivo.']
+];
+const dataConfidenceRows = [
+  ['Funzionalità Marchiani','Alta','Derivano da assessment interno e analisi di mercato caricata.','Distinguere comunque standard, custom e consulenziale.'],
+  ['Numero casi Marchiani','Media','Dato interno riportato come “almeno 70 casi”.','Da qualificare per settore, moduli e risultati.'],
+  ['Tempi delivery Marchiani','Media','Dato interno indicativo circa 60 giorni.','Da trasformare in media/min/max e dipendenze.'],
+  ['Funding competitor','Media','Dati da schede e fonti pubbliche/claim.','Da verificare prima di usarli in materiali esterni.'],
+  ['ROI / saving competitor','Bassa/media','Spesso metriche dichiarate dalle aziende.','Presentarle come metriche dichiarate, non come verifica indipendente.'],
+  ['Market size / CAGR','Bassa/media','Dati utili per ordine di grandezza, ma fonti e anno vanno verificati.','Non usarli come unico fondamento decisionale.'],
+  ['Normativa CSRD/Omnibus','Media','Scenario recente e in evoluzione.','Usare formulazioni prudenti e fonti ufficiali aggiornate.']
+];
+let matrixGroup = 'all';
+let matrixDirectOnly = false;
+let compareSelection = ['marchiani','zerynth','miraitek','sensorfact'];
+
+function e(s){return String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
+const labelMap = {'Italian competitor':'Competitor italiani','Core competitive set':'Competitor diretti','Global benchmark':'Benchmark globali','European scale-up':'Scale-up europee','AI benchmark':'Benchmark AI','Energy benchmark':'Benchmark energia','Data infrastructure':'Infrastruttura dati','OEM / white-label':'OEM / white-label','Climate-tech':'Climate-tech','Exit benchmark':'Benchmark exit','Process optimization':'Ottimizzazione processo','No-code':'No-code','Marchiani':'Marchiani'};
+function displayLabel(s){ return labelMap[s] || s; }
+function slugify(s){return String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,'');}
+function badgeClass(b){ if(/Italian|Core|dirett/i.test(b)) return 'green'; if(/AI|Global|Data/i.test(b)) return 'purple'; if(/Energy|Climate|Exit|European/i.test(b)) return 'yellow'; if(/False|rischio/i.test(b)) return 'red'; return 'blue'; }
+function capClass(v){ const m={'Strong':'strong','Medium':'medium','Weak':'weak','Not visible':'not-visible','Not applicable':'not-applicable'}; return m[v]||String(v).toLowerCase().replace(/ /g,'-').replace('/','');}
+function capLabel(v){ return {'Strong':'Forte','Medium':'Medio','Weak':'Debole','Not visible':'Non visibile','Not applicable':'Non applicabile'}[v]||v;}
+function capTip(v){ return {'Strong':'Capability presente e comunicata in modo solido.','Medium':'Capability presente, ma non sempre centrale o pienamente integrata nel prodotto.','Weak':'Capability debole, emergente o non ancora matura.','Not visible':'Capability non visibile nelle informazioni disponibili.','Not applicable':'Capability non applicabile al modello del player.'}[v]||'';}
+function capBadge(v){return `<span class="cap ${capClass(v)}" data-tip="${e(capTip(v))}">${e(capLabel(v))}</span>`;}
+function badges(arr){return (arr||[]).map(b=>`<span class="badge ${badgeClass(b)}">${e(displayLabel(b))}</span>`).join('');}
+function list(items){return `<ul class="clean">${(items||[]).map(x=>`<li>${e(x)}</li>`).join('')}</ul>`;}
+function pill(text, cls='blue'){return `<span class="pill ${cls}">${e(text)}</span>`}
+function getC(slug){return competitors.find(c=>c.slug===slug)}
+function matrixEntities(){return [{name:'Marchiani', slug:'marchiani', country:'Italia', category:'Industrial MOM + Energy/ESG data', badges:['Marchiani'], caps:marchianiCaps, scores:{product:3,ai:1,funding:2,risk:3,similarity:5,gtm:3,replicability:3}}, ...competitors];}
+function closeMobile(){document.getElementById('sidebar').classList.remove('open');}
+function setTitle(t){document.getElementById('pageTitle').textContent=t;}
+function setActive(view){
+  const canonical = (typeof VIEW_ALIASES !== 'undefined' && VIEW_ALIASES[view]) ? VIEW_ALIASES[view] : view;
+  document.querySelectorAll('[data-view],[data-comp]').forEach(b=>b.classList.remove('active'));
+  const direct = document.querySelector(`[data-view="${canonical}"], [data-comp="${canonical}"]`);
+  if(direct) direct.classList.add('active');
+}
+function renderFilters(){
+  const el=document.getElementById('filters');
+  if(!el) return;
+  el.innerHTML='';
+}
+function renderSidebar(){
+  const nav = document.getElementById('sideNav');
+  const finalIds = ['strategic-outputs','next-steps'];
+  const mainSections = navSections.filter(s=>!finalIds.includes(s[0]));
+  const finalSections = navSections.filter(s=>finalIds.includes(s[0]));
+  const groups = [...new Set(mainSections.map(s=>s[2]))];
+  const mainHtml = groups.map(g=>`<div class="side-label">${e(g)}</div><div class="subnav">${mainSections.filter(s=>s[2]===g).map(([id,label])=>`<button class="nav-btn" data-view="${id}">${e(label)}</button>`).join('')}</div>`).join('');
+  const finalHtml = finalSections.length ? `<div class="final-nav-separator"><div class="side-label">Chiusura e decisioni</div>${finalSections.map(([id,label])=>`<button class="nav-btn ${id==='strategic-outputs'?'final-output':'next-step'}" data-view="${id}">${e(label)}</button>`).join('')}</div>` : '';
+  nav.innerHTML = mainHtml + finalHtml;
+}
+function bindEvents(){
+  document.addEventListener('click', ev=>{
+    const v=ev.target.closest('[data-view]'); if(v){ setView(v.dataset.view); return; }
+    const c=ev.target.closest('[data-comp]'); if(c){ setCompetitor(c.dataset.comp); return; }
+    if(ev.target.closest('[data-action="toggle-sidebar"]')){ document.getElementById('sidebar').classList.toggle('open'); return; }
+    const filter=ev.target.closest('.filter-chip'); if(filter){ document.querySelectorAll('.filter-chip').forEach(x=>x.classList.remove('active')); filter.classList.add('active'); renderSidebar(); return; }
+    const acc=ev.target.closest('.acc-head'); if(acc){ acc.parentElement.classList.toggle('open'); return; }
+    const sortable=ev.target.closest('th.sortable'); if(sortable) sortTable(sortable);
+  });
+  document.getElementById('search').addEventListener('input',renderSidebar);
+}
+function sortTable(th){ const table=th.closest('table'), tbody=table.tBodies[0], i=[...th.parentElement.children].indexOf(th); const asc=th.dataset.asc!=='true'; th.dataset.asc=asc; [...tbody.rows].sort((a,b)=>a.cells[i].innerText.localeCompare(b.cells[i].innerText,'it',{numeric:true})*(asc?1:-1)).forEach(r=>tbody.appendChild(r)); }
+function score(label,n){return `<div class="score-item"><div class="score-top"><span>${e(label)}</span><span>${n}/5</span></div><div class="bar"><span style="width:${Math.max(0,Math.min(100,n*20))}%"></span></div></div>`;}
+function accordion(title, body, open=false){return `<div class="accordion ${open?'open':''}"><button class="acc-head">${e(title)}<span>+</span></button><div class="acc-body">${body}</div></div>`}
+
+function renderOverview(){
+ setTitle('Sintesi executive');
+ const keyFindings=['Marchiani compete in uno spazio ibrido tra MOM, monitoraggio energetico industriale e dati ESG industriali, non in una sola categoria software.','La forza attuale è industriale: prodotto nato vicino al processo, con OEE, consumi e dati Scope 1/2 nello stesso perimetro.','Il gap competitivo più visibile non è la profondità funzionale, ma la standardizzazione: semplicità di installazione, packaging, modello commerciale ricorrente ed evidenze di valore.','L’AI è rilevante solo se riduce setup, migliora diagnosi, abilita raccomandazioni operative o rende il dato ESG più difendibile.','La maturità verso capitale e partnership passa prima da metriche di valore, moduli ripetibili e chiarezza del modello ricorrente.'];
+ document.getElementById('appContent').innerHTML = `
+ <section class="hero"><span class="eyebrow">Sintesi executive</span><h2>Dashboard competitiva per leggere evidenze, gap e benchmark</h2><p>La dashboard non chiude oggi il posizionamento di Marchiani: rende leggibili le evidenze competitive che condizionano prodotto, AI, settori e capitale. L’obiettivo è trasformare le informazioni raccolte in una base di discussione chiara per founder, management e board.</p></section>
+ <div class="grid cols-4" style="margin-bottom:16px"><div class="card"><h3>Scenario competitivo</h3><p>Cluster, arene competitive e leader per capability in una vista unica.</p><button class="btn" data-view="landscape">Apri scenario</button></div><div class="card"><h3>Analisi settori</h3><p>Copertura competitor, overlap, tipo di processo e attrattività settoriale.</p><button class="btn" data-view="industries">Apri settori</button></div><div class="card"><h3>Confronto prodotto</h3><p>Aree da rafforzare, matrice funzionale, time-to-value, benchmark e metriche dichiarate.</p><button class="btn" data-view="product-comparison">Apri confronto</button></div><div class="card"><h3>AI e automazione</h3><p>Benchmark AI, applicazioni utili e matrice utilità/fattibilità.</p><button class="btn" data-view="ai-hub">Apri AI</button></div></div>
+ <div class="grid cols-4">
+  <div class="card kpi"><div class="num">${competitors.length}</div><div class="label">Schede competitor</div><div class="desc">Player italiani, europei, globali e benchmark aspirazionali.</div></div>
+  <div class="card kpi"><div class="num">${capabilityKeys.length}</div><div class="label">Capability confrontate</div><div class="desc">Prodotto, AI, deployment, ESG, pricing e funding.</div></div>
+  <div class="card kpi"><div class="num">6</div><div class="label">Aree gap</div><div class="desc">Dal setup alla evidenze di valore fino all’evidence package ESG.</div></div>
+  <div class="card kpi"><div class="num">6</div><div class="label">Viste dati</div><div class="desc">Arene competitive, leader per capability, benchmark, metriche, verticali e glossario.</div></div>
+ </div>
+ <div class="section-title"><div><h2>5 evidenze guida</h2><p>La chiave di lettura prima di entrare nelle schede.</p></div></div>
+ <div class="grid cols-3">${keyFindings.map((x,i)=>`<div class="card"><h3>${i+1}</h3><p>${e(x)}</p></div>`).join('')}</div>
+ <div class="grid cols-2" style="margin-top:16px">
+  <div class="card"><h3>Aree già solide</h3>${list(['Convergenza OEE + energia + input produttivi nello stesso sistema.','Dati Scope 1/2 vicini alla fonte operativa e potenzialmente allocabili per prodotto/lotto.','Know-how industriale reale e casi installati che possono diventare evidenze di valore.'])}</div>
+  <div class="card"><h3>Aree da rafforzare</h3>${list(['Time-to-value più lungo dei benchmark plug-and-play.','AI e insight prescrittivi non ancora productizzati.','Pricing e metriche ricorrenti ancora meno leggibili rispetto ai modelli SaaS/hardware-enabled.'])}</div>
+ </div>
+ <div class="section-title"><div><h2>Reading path consigliato</h2><p>Sequenza di lettura per usare la dashboard in modo efficace.</p></div></div>
+ <div class="grid cols-4">${[['1','Profilo Marchiani','Chiarire cosa è già prodotto e cosa è ancora progetto.','marchiani'],['2','Scenario competitivo','Capire quali competitor sono davvero comparabili.','landscape'],['3','Analisi settori','Leggere copertura competitor, overlap e fit dei verticali.','industries'],['4','Confronto prodotto','Tradurre il confronto in gap, matrice, time-to-value e metriche.','product-comparison']].map(r=>`<div class="card"><h3>${r[0]}. ${e(r[1])}</h3><p>${e(r[2])}</p><button class="btn" data-view="${r[3]}">Apri sezione</button></div>`).join('')}</div>
+ <div class="method-note"><strong>Nota metodologica.</strong> Le valutazioni qualitative e i punteggi sono basati sulle informazioni raccolte nelle schede competitor, sui materiali di progetto e sull’analisi comparativa delle capability. I risultati economici e operativi dei competitor sono riportati come metriche dichiarate dalle aziende, non come dati verificati indipendentemente.</div>`;
+}
+function renderMarchiani(){
+ setTitle('Profilo prodotto Marchiani');
+ document.getElementById('appContent').innerHTML = `
+ <section class="hero"><span class="eyebrow">Profilo prodotto</span><h2>Marchiani oggi: asset industriale ibrido</h2><p>Il prodotto è più utile leggerlo prima per capability effettive, non per etichetta di mercato. La combinazione attuale mette insieme manufacturing visibility, performance intelligence, risorse/energia e integrazione OT/IT.</p></section>
+ <div class="grid cols-3"><div class="card"><h3>Cosa è oggi</h3>${list(marchiani.snapshot.slice(0,4))}</div><div class="card"><h3>Capability attive</h3>${list(marchiani.snapshot.slice(4,7))}</div><div class="card"><h3>Modello e limiti attuali</h3>${list(marchiani.snapshot.slice(7))}</div></div>
+ <div class="grid cols-2" style="margin-top:16px"><div class="card"><h3>Aree già solide</h3>${list(marchiani.strengths)}</div><div class="card"><h3>Aree da rafforzare</h3>${list(marchiani.gaps)}</div></div>
+ <div class="section-title"><div><h2>Dato osservato → lettura → implicazione</h2><p>Struttura di lettura usata anche nelle schede competitor.</p></div></div>
+ <div class="grid cols-3"><div class="card"><h3>Dato osservato</h3><p>MES/MOM evoluto con OEE, stato macchina, energia, input produttivi, dati Scope 1/2, integrazione SAP e casi installati.</p></div><div class="card"><h3>Lettura competitiva</h3><p>La combinazione produzione + energia + dato ESG industriale è rara, ma deve essere resa più standard, rapida e misurabile.</p></div><div class="card"><h3>Implicazione</h3><p>Il punto non è aggiungere feature generiche, ma trasformare la base industriale in capability leggibili, ripetibili e confrontabili.</p></div></div>
+ <div class="section-title"><div><h2>Capability snapshot</h2><p>Valutazione direzionale del prodotto attuale nella stessa matrice competitor.</p></div></div>
+ <div class="table-wrap"><table><thead><tr><th>Capability</th><th>Valutazione Marchiani</th><th>Lettura</th></tr></thead><tbody>${capabilityKeys.map(([key,label])=>`<tr><td>${e(label)}</td><td>${capBadge(marchianiCaps[key]||V.N)}</td><td>${e(marchianiCapabilityNote(key))}</td></tr>`).join('')}</tbody></table></div>`;
+}
+function marchianiCapabilityNote(key){ const notes={machine:'Presente e coerente con origine MES/MOM.',oee:'Asset chiave già vicino al prodotto.',downtime:'Presente, ma può evolvere verso diagnosi automatica.',energy:'Elemento distintivo rispetto a MES puri.',resource:'Interessante per energia, acqua e input produttivi.',scope12:'Potenziale forte in ottica dati primari ESG.',scope3:'Rilevanza indiretta per clienti che rendicontano filiera.',productAlloc:'Possibile evoluzione ad alto valore se robusta per lotto/prodotto.',predictive:'Oggi non emerge come capability pienamente integrata nel prodotto.',optimization:'Area da sviluppare per passare da dato a decisione.',copilot:'Non ancora strutturato.',genai:'Non ancora strutturato.',anomaly:'Applicazione naturale futura sui consumi e fermi.',digitalTwin:'Concetto presente in alcune applicazioni, da definire come prodotto.',hardware:'Sensoristica non core, ma rilevante per scalabilità.',plug:'Delivery ancora più lunga dei benchmark plug-and-play.',selfInstall:'Non emerge come self-install.',sap:'Integrazione SAP è un punto di forza.',saas:'Modello ancora ibrido progetto/licenza.',pricing:'Modello commerciale ricorrente da rafforzare.',roi:'Casi presenti, metriche da rendere più leggibili.',funding:'Asset interessante, ma maturità per capitale e partnership dipende da metriche e standardizzazione prodotto.'}; return notes[key]||'Da validare.'; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+function renderGlossary(){
+ setTitle('Glossario operativo');
+ document.getElementById('appContent').innerHTML = `<section class="hero"><span class="eyebrow">Glossario</span><h2>Terminologie usate nella dashboard</h2><p>Definizioni rapide per rendere omogenea la lettura tra prodotto, mercato, AI, ESG e funding.</p></section><div class="glossary">${glossaryRows.map(([term,def])=>`<div class="term"><h3>${e(term)}</h3><p>${e(def)}</p></div>`).join('')}</div>`;
+}
+
+
+function confBadge(level){ const cls={'Alta':'high','Media':'medium','Bassa':'low'}[level]||'medium'; return `<span class="confidence ${cls}">${e(level)}</span>`; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+function sectorClass(v){ if(v===SECTOR.S) return 'strong'; if(v===SECTOR.M) return 'medium'; if(v===SECTOR.V) return 'verify'; return 'not-visible'; }
+function sectorBadge(v){ const tip={Forte:'Presidio esplicito o core nei materiali analizzati.',Presente:'Settore presente o adiacente, ma non necessariamente core.','Da verificare':'Fit potenziale o ipotesi settoriale: servono use case, clienti, metriche o pipeline per confermare il presidio.','Non evidente':'Presidio non visibile nelle informazioni disponibili.'}[v]||''; return `<span class="cap ${sectorClass(v)}" data-tip="${e(tip)}">${e(v)}</span>`; }
+function coverageFor(slug){ if(slug==='marchiani') return marchianiIndustryCoverage; const c=getC(slug); return (c&&c.industries&&c.industries.coverage)||{}; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* V7 UX/text optimization: macro-sections, internal tabs, readable tables */
+function tabs(group, items){
+  return `<div class="tabs" role="tablist">${items.map((it,i)=>`<button type="button" class="tab-btn ${i===0?'active':''}" data-tab-button="${group}" data-tab-id="${it.id}" onclick="showTab('${group}','${it.id}')">${e(it.label)}</button>`).join('')}</div>`+
+  items.map((it,i)=>`<div id="${group}-${it.id}" class="tab-panel ${i===0?'active':''}" data-tab-panel="${group}">${it.html}</div>`).join('');
+}
+function showTab(group,id){
+  document.querySelectorAll(`[data-tab-panel="${group}"]`).forEach(p=>p.classList.remove('active'));
+  const panel=document.getElementById(`${group}-${id}`); if(panel) panel.classList.add('active');
+  document.querySelectorAll(`[data-tab-button="${group}"]`).forEach(b=>b.classList.remove('active'));
+  const btn=document.querySelector(`[data-tab-button="${group}"][data-tab-id="${id}"]`); if(btn) btn.classList.add('active');
+}
+function legendCaps(){return `<div class="legend"><span class="label">Legenda</span>${capBadge(V.S)}${capBadge(V.M)}${capBadge(V.W)}${capBadge(V.N)}${capBadge(V.NA)}</div>`;}
+function legendSectors(){return `<div class="legend"><span class="label">Legenda</span>${sectorBadge(SECTOR.S)}${sectorBadge(SECTOR.M)}${sectorBadge(SECTOR.V)}${sectorBadge(SECTOR.N)}</div>`;}
+function intro(title, subtitle, extra=''){return `<div class="table-intro"><div><h3>${e(title)}</h3><p>${e(subtitle)}</p></div><div class="right">${extra}</div></div>`;}
+function insightCards(arr){return `<div class="insight-strip">${arr.map(([t,p])=>`<div class="insight-card"><h3>${e(t)}</h3><p>${e(p)}</p></div>`).join('')}</div>`;}
+function priorityBadge(v){ const cls=String(v).includes('Alta')?'dark':String(v).includes('Media')?'blue':'gray'; return pill(v,cls); }
+function rowHi(name){return String(name).toLowerCase().includes('marchiani')?'highlight-row':'';}
+function renderLandscape(){
+ setTitle('Scenario competitivo');
+ const arenaHtml = `${intro('Le arene competitive rilevanti','Marchiani non compete in un solo mercato: il confronto va letto per layer funzionali e budget attivabili.')}
+ <div class="grid cols-3">${arenaLayers.map(([l,players,why])=>`<div class="card"><h3>${e(l)}</h3><p>${e(why)}</p><div class="pill-row">${players.split(',').slice(0,6).map(x=>pill(x.trim(),'blue')).join('')}</div></div>`).join('')}</div>`;
+ const clusterHtml = `${intro('Cluster competitor','I player sono raggruppati per similarità e ruolo nel confronto, così Cognite o Tulip non vengono letti come minacce immediate.')}
+ <div class="cluster-grid">${clusters.map(cl=>`<div class="cluster-card"><div class="cluster-title">${e(cl.name)}</div><p class="small-note">${e(cl.desc)}</p>${cl.slugs.map(s=>{const c=getC(s); return c?`<button data-comp="${e(c.slug)}">${e(c.name)}<br><span class="small-note">${e(c.category)} · ${e(c.country)}</span></button>`:''}).join('')}</div>`).join('')}</div>`;
+ const leadersHtml = `${intro('Leader osservati per capability','La vista evidenzia chi rappresenta un benchmark funzionale nelle aree più rilevanti per il caso Marchiani.')}
+ <div class="table-wrap"><table data-sortable><thead><tr><th class="sortable">Capability</th><th>Leader osservati</th><th>Implicazione per il caso Marchiani</th></tr></thead><tbody>${leaderRows.map(r=>`<tr>${r.map((x,i)=>`<td>${i===0?`<strong>${e(x)}</strong>`:e(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+ document.getElementById('appContent').innerHTML = `
+ <section class="hero"><span class="eyebrow">Scenario competitivo</span><h2>Le arene competitive da considerare</h2><p>La lettura più utile non è una classifica unica di competitor. È una mappa dei layer in cui Marchiani può essere confrontata: produzione, energia, dati industriali, AI, ESG e modelli di delivery.</p></section>
+ ${insightCards([['Non un solo peer group','Marchiani si muove tra MOM, monitoraggio energia/risorse e dato industriale utile alla rendicontazione.'],['Competitor diretti vs benchmark','Zerynth, Miraitek, Scops.ai, MIPU e 40Factory sono più vicini; Sight Machine, Tulip e Cognite sono benchmark di direzione.'],['Il valore è nei pattern','Time-to-value, standardizzazione prodotto, AI operativa e metriche dichiarate sono i pattern più ricorrenti nei player evoluti.']])}
+ ${tabs('land',[{id:'arene',label:'Arene competitive',html:arenaHtml},{id:'cluster',label:'Cluster competitor',html:clusterHtml},{id:'leader',label:'Leader per capability',html:leadersHtml},{id:'benchmark',label:'Vista benchmark',html:renderBenchmarkCards()}])}`;
+}
+function renderBenchmarkCards(){
+ const best=[['Setup rapido','Guidewheel, Zerynth, Scops.ai, Sensorfact','La frizione installativa è una dimensione di vendita, non solo tecnica.'],['AI industriale','Sight Machine, Oden, Zerynth, Braincube, Cognite','L’AI più credibile parte da dati strutturati e funzioni operative specifiche.'],['Energy monitoring','Sensorfact, Guidewheel, MIPU, Scops.ai','Il monitoraggio energia è già competitivo: serve legarlo a produzione, saving e dati Scope 1/2.'],['Prodotto/lotto','Braincube, Oden','Il livello prodotto/lotto è rilevante per costi, qualità, emissioni e filiera.'],['Data foundation','Sight Machine, Cognite','Il dato industriale contestualizzato è la base per AI e audit trail affidabili.']];
+ return `<div class="grid cols-3">${best.map(([a,b,c])=>`<div class="card"><h3>${e(a)}</h3><p><strong>${e(b)}</strong></p><p>${e(c)}</p></div>`).join('')}</div>`;
+}
+
+function proximityLevelBadge(v){
+  const txt=String(v||'Da qualificare');
+  let cls='gray';
+  if(txt.includes('Molto alta')) cls='dark';
+  else if(txt.includes('Alta')) cls='blue';
+  else if(txt.includes('Media')) cls='yellow';
+  else if(txt.includes('Bassa')) cls='gray';
+  return pill(txt,cls);
+}
+function renderProximityBenchmark(){
+ setTitle('Prossimità e benchmark');
+ const rankingHtml = `${intro('Graduatoria di prossimità a Marchiani','La graduatoria non misura “chi è migliore”: indica quali player sono più comparabili a Marchiani e come usarli nel confronto.')}
+ <div class="quality-note"><strong>Criterio di lettura.</strong> La prossimità è qualitativa e combina prodotto, buyer, geografia, delivery, energia, AI, maturità commerciale e rilevanza per le decisioni Marchiani.</div>
+ <div class="table-wrap"><table data-sortable><thead><tr><th class="sortable">Rank</th><th class="sortable">Competitor</th><th class="sortable">Prossimità</th><th>Area di sovrapposizione</th><th>Distanza principale</th><th>Uso corretto nel confronto</th></tr></thead><tbody>${proximityRankingRows.map(r=>`<tr><td><strong>${e(r[0])}</strong></td><td><strong>${e(r[1])}</strong></td><td>${proximityLevelBadge(r[2])}</td><td>${e(r[3])}</td><td>${e(r[4])}</td><td>${e(r[5])}</td></tr>`).join('')}</tbody></table></div>`;
+ const themeHtml = `${intro('Benchmark per filone strategico','Ogni competitor va letto per ciò che insegna meglio: setup, AI, energia, data foundation, funding, packaging o partnership.')}
+ <div class="table-wrap"><table data-sortable><thead><tr><th class="sortable">Filone strategico</th><th>Player da osservare</th><th>Cosa fanno bene</th><th>Cosa può imparare Marchiani</th><th class="sortable">Replicabilità</th></tr></thead><tbody>${benchmarkThemeRows.map(r=>`<tr><td><strong>${e(r[0])}</strong></td><td>${e(r[1])}</td><td>${e(r[2])}</td><td>${e(r[3])}</td><td>${priorityBadge(r[4])}</td></tr>`).join('')}</tbody></table></div>`;
+ const mapHtml = `${intro('Mappa vicinanza / utilità','La mappa evita di mettere sullo stesso piano peer italiani, benchmark globali e falsi comparabili.')}
+ <div class="quadrant-grid">${proximityQuadrants.map(q=>`<div class="quadrant"><h3>${e(q[0])}</h3><p>${e(q[1])}</p><div class="pill-row">${q[2].map(x=>pill(x,'blue')).join('')}</div></div>`).join('')}</div>`;
+ const implicationsHtml = `${intro('Implicazioni operative per Marchiani','La vista collega i benchmark alle decisioni strategiche da prendere: prodotto, AI, packaging, go-to-market e capital path.')}
+ <div class="table-wrap"><table data-sortable><thead><tr><th class="sortable">Tema</th><th>Competitor riferimento</th><th>Implicazione per il caso Marchiani</th><th>Decisione collegata</th></tr></thead><tbody>${proximityImplicationRows.map(r=>`<tr><td><strong>${e(r[0])}</strong></td><td>${e(r[1])}</td><td>${e(r[2])}</td><td>${e(r[3])}</td></tr>`).join('')}</tbody></table></div>`;
+ document.getElementById('appContent').innerHTML = `
+ <section class="hero"><span class="eyebrow">Prossimità e benchmark</span><h2>Chi è davvero vicino a Marchiani e chi è utile come benchmark</h2><p>Questa sezione aggiunge un livello interpretativo sopra le schede competitor: distingue i peer comparabili dai benchmark funzionali e dai player aspirazionali, così il confronto resta mirato, difendibile e non eccessivo.</p></section>
+ ${insightCards([['Zerynth è il peer più vicino','È il riferimento più diretto per geografia, target, hardware/software, energia, OEE, AI e integrazione ERP/SAP.'],['Non tutti i benchmark sono competitor','Sight Machine, Cognite, Tulip e Braincube sono utili per imparare pattern specifici, ma non vanno usati come comparabili commerciali diretti.'],['La domanda è “chi seguire per cosa”','La sezione collega ogni player a un filone: setup, AI, energia, data foundation, packaging, funding o partnership.']])}
+ ${tabs('prox',[{id:'ranking',label:'Graduatoria prossimità',html:rankingHtml},{id:'themes',label:'Benchmark per filone',html:themeHtml},{id:'map',label:'Mappa vicinanza / utilità',html:mapHtml},{id:'implications',label:'Implicazioni Marchiani',html:implicationsHtml}])}`;
+}
+function renderCompetitorProximity(c){
+ const p=competitorProximity[c.slug];
+ if(!p) return '';
+ return `<div class="section-title"><div><h2>Prossimità e ruolo nel benchmark</h2><p>Questa lettura chiarisce se il player è un peer diretto, un benchmark funzionale o un comparabile solo parziale.</p></div></div>
+ <div class="proximity-meta">
+  <div class="fact"><div class="k">Prossimità</div><div class="v">${proximityLevelBadge(p.level)}</div></div>
+  <div class="fact"><div class="k">Ruolo</div><div class="v">${e(p.role)}</div></div>
+  <div class="fact"><div class="k">Da seguire per</div><div class="v">${e(p.follow)}</div></div>
+  <div class="fact"><div class="k">Cautela di lettura</div><div class="v">${e(p.caution)}</div></div>
+  <div class="fact"><div class="k">Decisione collegata</div><div class="v">${e(p.decision)}</div></div>
+ </div>`;
+}
+
+
+function renderIndustries(){
+ setTitle('Analisi settori');
+ const entities=[{name:'Marchiani',slug:'marchiani',country:'Italia',category:'Industrial MOM + Energy/ESG data',industries:marchianiIndustries},...competitors];
+ const coverageHtml = `${intro('Settori coperti dai competitor','La copertura settoriale mostra dove i competitor sono già attivi. Per Marchiani, Food & Beverage è marcato come “Forte”, Facility / Infrastructure come “Presente”; tutti gli altri settori sono marcati come “Da verificare” finché non vengono confermati da use case, clienti o pipeline.')}${legendSectors()}
+ <div class="table-wrap compact"><table data-sortable><thead><tr><th class="sortable">Player</th><th>Categoria</th>${sectorKeys.map(([k,l])=>`<th>${e(l)}</th>`).join('')}</tr></thead><tbody>${entities.map(ent=>{const cov=coverageFor(ent.slug); return `<tr class="${rowHi(ent.name)}"><td><strong>${e(ent.name)}</strong><div class="cell-muted">${e(ent.country||'Italia')}</div></td><td>${e(ent.category||'')}</td>${sectorKeys.map(([k])=>`<td>${sectorBadge(cov[k]||SECTOR.N)}</td>`).join('')}</tr>`}).join('')}</tbody></table></div>`;
+ const overlapHtml = `${intro('Overlap settoriale con Marchiani','La vista mette in evidenza affollamento competitivo e lettura sintetica per i verticali emersi nei materiali.')}
+ <div class="table-wrap"><table data-sortable><thead><tr><th class="sortable">Settore</th><th>Competitor già presenti</th><th class="sortable">Affollamento</th><th>Lettura sintetica</th></tr></thead><tbody>${sectorOverlapRows.map(r=>`<tr><td><strong>${e(r[0])}</strong></td><td>${e(r[1])}</td><td>${priorityBadge(r[2])}</td><td>${e(r[3])}</td></tr>`).join('')}</tbody></table></div>`;
+ const processHtml = `${intro('Settori per tipo di processo','Il tipo di processo aiuta a capire dove OEE, energia, lotti, qualità e tracciabilità diventano più rilevanti.')}
+ <div class="table-wrap"><table data-sortable><thead><tr><th class="sortable">Settore</th><th class="sortable">Tipo processo</th><th>Perché conta</th></tr></thead><tbody>${processTypeRows.map(r=>`<tr><td><strong>${e(r[0])}</strong></td><td>${e(r[1])}</td><td>${e(r[2])}</td></tr>`).join('')}</tbody></table></div>`;
+ const fitHtml = `${intro('Fit settoriale rispetto alla tesi Marchiani','La tabella non definisce una roadmap verticale: rende confrontabili intensità energia, pressione filiera, fit prodotto e competizione.')}
+ <div class="table-wrap"><table data-sortable><thead><tr><th class="sortable">Settore</th><th>Intensità energia</th><th>Pressione filiera / ESG</th><th>Fit prodotto</th><th>Competizione</th><th>Lettura sintetica</th></tr></thead><tbody>${sectorAttractivenessRows.map(r=>`<tr><td><strong>${e(r[0])}</strong></td><td>${e(r[1])}</td><td>${e(r[2])}</td><td>${e(r[3])}</td><td>${e(r[4])}</td><td>${e(r[5])}</td></tr>`).join('')}</tbody></table></div>`;
+ document.getElementById('appContent').innerHTML = `
+ <section class="hero"><span class="eyebrow">Analisi settori</span><h2>Dove i competitor sono già presenti</h2><p>La vista settoriale rende leggibile l’overlap tra Marchiani e i player analizzati. Non tutti i competitor servono gli stessi settori: alcuni sono trasversali, altri concentrati su process industry, energy-intensive, OEM o facility.</p></section>
+ ${insightCards([['Food & Beverage è coerente ma affollato','Molti competitor lo presidiano già: il differenziale deve essere su energia, OEE, Scope 1/2 e integrazione al processo.'],['Fit potenziale non significa presenza','Al di fuori di Food & Beverage e del caso Facility / Infrastructure, i verticali Marchiani devono restare “Da verificare” finché non vengono confermati da use case, clienti, metriche o pipeline.'],['OEM è un’arena separata','40Factory e Miraitek mostrano un canale diverso: costruttori di macchine, servitizzazione e remote monitoring.']])}
+ ${tabs('industries',[{id:'coverage',label:'Copertura competitor',html:coverageHtml},{id:'overlap',label:'Overlap Marchiani',html:overlapHtml},{id:'process',label:'Tipo processo',html:processHtml},{id:'fit',label:'Fit settoriale',html:fitHtml}])}`;
+}
+function renderProductComparison(){
+ setTitle('Confronto prodotto');
+ const gapHtml = `${intro('Aree prodotto da rafforzare','Le aree non sono “debolezze” in senso assoluto: indicano dove i benchmark rendono più leggibile valore, scalabilità e semplicità.')}
+ <div class="table-wrap"><table data-sortable><thead><tr><th class="sortable">Area</th><th>Evidenza osservata</th><th>Benchmark di riferimento</th><th>Implicazione per Marchiani</th><th class="sortable">Priorità qualitativa</th></tr></thead><tbody>${gapRows.map(r=>`<tr><td><strong>${e(r[0])}</strong></td><td>${e(r[1])}</td><td>${e(r[2])}</td><td>${e(r[3])}</td><td>${priorityBadge(r[4])}</td></tr>`).join('')}</tbody></table></div>`;
+ const matrixHtml = `${intro('Matrice funzionale','La matrice confronta funzionalità e maturità osservata. I valori sono qualitativi e basati sulle informazioni disponibili.')}${legendCaps()}
+ <div class="table-tools"><button class="btn ${matrixGroup==='all'?'primary':''}" onclick="setMatrixGroup('all')">Tutte</button><button class="btn ${matrixGroup==='prod'?'primary':''}" onclick="setMatrixGroup('prod')">Produzione</button><button class="btn ${matrixGroup==='energy'?'primary':''}" onclick="setMatrixGroup('energy')">Energia / ESG</button><button class="btn ${matrixGroup==='ai'?'primary':''}" onclick="setMatrixGroup('ai')">AI</button><button class="btn ${matrixGroup==='deploy'?'primary':''}" onclick="setMatrixGroup('deploy')">Deployment</button><button class="btn ${matrixGroup==='business'?'primary':''}" onclick="setMatrixGroup('business')">Business model</button><button class="btn ${matrixDirectOnly?'primary':''}" onclick="toggleMatrixDirect()">Solo competitor diretti</button></div>
+ ${renderMatrixTable()}`;
+ const timeHtml = `${intro('Confronto time-to-value','I tempi dei competitor sono spesso dichiarati dalle aziende: la vista serve a leggere frizione di attivazione e modello di delivery.')}
+ <div class="table-wrap"><table data-sortable><thead><tr><th class="sortable">Player</th><th>Modalità di attivazione</th><th>Tempo dichiarato / stimato</th><th>Dipendenza da IT/OT cliente</th><th>Lettura competitiva</th><th>Affidabilità</th></tr></thead><tbody>${timeValueRows.map(r=>`<tr class="${rowHi(r[0])}"><td><strong>${e(r[0])}</strong></td><td>${e(r[2])}</td><td>${e(r[1])}</td><td>${e(r[3])}</td><td>${e(r[4]).replace('Dato interno da validare su media/min/max','Maggiore frizione installativa rispetto ai benchmark plug-and-play; da qualificare su media, minimo, massimo e valore generato.')}</td><td>${confBadge(r[5])}</td></tr>`).join('')}</tbody></table></div>
+ <div class="quality-note"><strong>Lettura.</strong> Il setup più breve non è sempre migliore. Indica però che la semplicità di ingresso è ormai una dimensione competitiva, soprattutto quando il buyer vuole vedere valore in giorni e non in settimane.</div>`;
+ const benchmarkHtml = `${intro('Marchiani vs benchmark','Vista sintetica su aree solide, aree allineate e aree da rafforzare rispetto ai pattern osservati.')}
+ <div class="grid cols-3"><div class="card"><h3>Aree solide</h3>${list(['Convergenza OEE + consumi + input produttivi.','Dato Scope 1/2 vicino al processo di fabbrica.','Origine industriale e integrazione OT/IT.'])}</div><div class="card"><h3>Aree allineate</h3>${list(['Monitoraggio macchine e performance.','Integrazione ERP/SAP, da qualificare per standardizzazione.','Resource monitoring in evoluzione.'])}</div><div class="card"><h3>Aree da rafforzare</h3>${list(['Setup e time-to-value rispetto ai plug-and-play.','AI integrata nel prodotto e applicazioni operative misurabili.','Evidenze di valore, modello commerciale ricorrente e self-service.'])}</div></div>
+ <div style="margin-top:16px">${renderCompareMode()}</div>`;
+ const proofHtml = `${intro('Evidenze di valore dichiarate','La tabella raccoglie claim e metriche riportate dai competitor. Le informazioni vanno lette come dichiarazioni di mercato, non come verifica indipendente.')}
+ <div class="table-wrap"><table data-sortable><thead><tr><th class="sortable">Categoria</th><th>Benchmark osservato</th><th>Marchiani oggi</th><th>Lettura per il caso Marchiani</th><th>Affidabilità</th></tr></thead><tbody>${valueEvidenceRows.map(r=>`<tr><td><strong>${e(r[0])}</strong></td><td>${e(r[1])}</td><td>${e(r[2])}</td><td>${e(r[3])}</td><td>${confBadge(r[4])}</td></tr>`).join('')}</tbody></table></div>
+ <div class="quality-note"><strong>Nota.</strong> Dove i competitor comunicano saving, riduzione fermi, incremento produttività o clienti attivi, la dashboard segnala il tipo di evidenza da rendere comparabile anche per Marchiani, senza trasformarlo in una prescrizione operativa.</div>`;
+ document.getElementById('appContent').innerHTML = `
+ <section class="hero"><span class="eyebrow">Confronto prodotto</span><h2>Capability già solide e aree da rafforzare</h2><p>La sezione confronta Marchiani con i benchmark su funzionalità, time-to-value, AI, evidenze di valore e maturità del modello. Il focus è rendere leggibili le differenze, non formulare una roadmap prodotto.</p></section>
+ ${insightCards([['Base industriale credibile','Marchiani mostra una combinazione rara tra OEE, consumi, risorse e dato Scope 1/2.'],['Il gap è la standardizzazione','La questione da valutare è quanto questa base sia già replicabile, misurabile e vendibile a moduli.'],['Le metriche fanno differenza','I benchmark comunicano ROI, saving, clienti e tempi: il mercato premia evidenze facili da leggere.']])}
+ ${tabs('prod',[{id:'gap',label:'Aree da rafforzare',html:gapHtml},{id:'matrix',label:'Matrice funzionale',html:matrixHtml},{id:'time',label:'Time-to-value',html:timeHtml},{id:'bench',label:'Benchmark',html:benchmarkHtml},{id:'proof',label:'Evidenze di valore',html:proofHtml}])}`;
+}
+function renderMatrixTable(){
+ const groupMap={prod:['machine','oee','downtime','predictive','optimization'],energy:['energy','resource','scope12','scope3','productAlloc'],ai:['copilot','genai','anomaly','digitalTwin'],deploy:['hardware','plug','selfInstall','sap'],business:['saas','pricing','roi','funding']};
+ const keys=(matrixGroup==='all'?capabilityKeys:capabilityKeys.filter(([k])=>(groupMap[matrixGroup]||[]).includes(k)));
+ let rows=matrixEntities(); if(matrixDirectOnly){ const allowed=['marchiani','zerynth','scops-ai','mipu','40factory','miraitek','sensorfact']; rows=rows.filter(r=>allowed.includes(r.slug)); }
+ return `<div class="table-wrap matrix-table"><table data-sortable><thead><tr><th class="sortable">Player</th>${keys.map(([,label])=>`<th>${e(label)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr class="${rowHi(r.name)}"><td><strong>${e(r.name)}</strong><div class="cell-muted">${e(r.category||'')}</div></td>${keys.map(([k])=>`<td>${capBadge((r.caps||{})[k]||V.N)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+function renderCompareMode(){
+ const selected=matrixEntities().filter(x=>compareSelection.includes(x.slug));
+ const controls=matrixEntities().map(x=>`<label class="check-card"><input type="checkbox" ${compareSelection.includes(x.slug)?'checked':''} onchange="toggleCompare('${x.slug}')" /> <span><strong>${e(x.name)}</strong><br><span class="small-note">${e(x.country||'Italia')} · ${e(x.category||'')}</span></span></label>`).join('');
+ const keys=['machine','oee','energy','scope12','productAlloc','copilot','anomaly','plug','selfInstall','saas','pricing','roi'];
+ return `<div class="table-intro"><div><h3>Confronto selettivo</h3><p>Seleziona fino a cinque player per leggere le capability più rilevanti senza il rumore della matrice completa.</p></div></div><div class="compare-box">${controls}</div><div class="table-wrap"><table><thead><tr><th>Player</th>${keys.map(k=>`<th>${e(capabilityKeys.find(x=>x[0]===k)?.[1]||k)}</th>`).join('')}</tr></thead><tbody>${selected.map(r=>`<tr class="${rowHi(r.name)}"><td><strong>${e(r.name)}</strong></td>${keys.map(k=>`<td>${capBadge((r.caps||{})[k]||V.N)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+
+
+
+
+
+
+function renderCompetitor(c){
+ setTitle(c.name);
+ const facts=[['Paese',c.country],['Sede',c.city],['Fondazione',c.founded],['Dipendenti',c.employees],['Funding',c.funding],['Ultimo round',c.round],['Clienti principali',c.customers],['Mercati',c.markets]];
+ const why=(c.lessons||[]).slice(0,2); const implication=(c.lessons||[]).slice(2,4);
+ document.getElementById('appContent').innerHTML = `
+ <section class="hero"><span class="eyebrow">Scheda competitor</span><h2>${e(c.name)}</h2><p>${e(c.one)}</p><div class="pill-row">${badges(c.badges)}</div></section>
+ ${insightCards([['Perché è rilevante',why.join(' ')||'Player rilevante nel confronto funzionale.'],['Pattern osservato',(c.product||[])[0]||c.category],['Implicazione per il caso Marchiani',(implication.join(' ')||why.join(' '))]])}
+ <div class="quick-facts">${facts.map(([k,v])=>`<div class="fact"><div class="k">${e(k)}</div><div class="v">${e(v||'Non disponibile')}</div></div>`).join('')}</div>
+ ${renderCompetitorProximity(c)}
+ <div class="card"><h3>Rilevanza sintetica</h3><div class="score-grid">${Object.entries({similarity:'Similarità',risk:'Pressione competitiva',product:'Maturità prodotto',ai:'Maturità AI',funding:'Maturità funding',gtm:'Rilevanza GTM',replicability:'Replicabilità modello'}).map(([k,l])=>score(l,c.scores[k])).join('')}</div></div>
+ <div class="section-title"><div><h2>Settori serviti</h2><p>Copertura settoriale osservata nei materiali disponibili.</p></div></div>
+ <div class="grid cols-3"><div class="card"><h3>Core</h3>${list((c.industries&&c.industries.core)||[])}</div><div class="card"><h3>Presenti / adiacenti</h3>${list((c.industries&&c.industries.present)||[])}</div><div class="card"><h3>Non evidenti / meno centrali</h3>${list((c.industries&&c.industries.notVisible)||[])}<div class="metric-note">${e((c.industries&&c.industries.note)||'')}</div></div></div>
+ <div class="table-wrap compact" style="margin-top:12px"><table><thead><tr><th>Settore</th><th>Presidio</th></tr></thead><tbody>${sectorKeys.map(([k,l])=>`<tr><td>${e(l)}</td><td>${sectorBadge(((c.industries&&c.industries.coverage)||{})[k]||SECTOR.N)}</td></tr>`).join('')}</tbody></table></div>
+ ${accordion('Identità', list(['Categoria: '+c.category,'Investitori: '+c.investors,'Clienti principali: '+c.customers,'Mercati: '+c.markets]), true)}
+ ${accordion('Prodotto e delivery', list(c.product), true)}
+ ${accordion('AI e automazione', list(c.ai), false)}
+ ${accordion('Evidenze di valore dichiarate', list(c.customersResults).replace('</ul>',`<li class="metric-note">Le metriche sono presentate come dichiarate o riportate, non come risultati verificati indipendentemente.</li></ul>`), false)}
+ ${accordion('Funding e traiettoria', list(c.fundingNotes), false)}
+ ${accordion('Implicazioni per il caso Marchiani', list(c.lessons), false)}
+ <div class="section-title"><div><h2>Capability snapshot</h2><p>Valutazione nella stessa matrice funzionale della dashboard.</p></div></div>${legendCaps()}<div class="table-wrap compact"><table><thead><tr><th>Capability</th><th>Valutazione</th></tr></thead><tbody>${capabilityKeys.map(([key,label])=>`<tr><td>${e(label)}</td><td>${capBadge(c.caps[key]||V.N)}</td></tr>`).join('')}</tbody></table></div>`;
+}
+function renderDeepDives(){
+ setTitle('Schede competitor');
+ document.getElementById('appContent').innerHTML = `<section class="hero"><span class="eyebrow">Schede competitor</span><h2>Schede navigabili e omogenee</h2><p>Le schede seguono la stessa struttura: sintesi, rilevanza, quick facts, settori serviti, prodotto, AI, evidenze dichiarate e implicazioni per Marchiani.</p></section><div class="cluster-grid">${clusters.map(cl=>`<div class="cluster-card"><div class="cluster-title">${e(cl.name)}</div><p class="small-note">${e(cl.desc)}</p>${cl.slugs.map(s=>{const c=getC(s); return c?`<button data-comp="${e(c.slug)}">${e(c.name)}<br><span class="small-note">${e(c.category)} · ${e(c.country)}</span></button>`:''}).join('')}</div>`).join('')}</div>`;
+}
+
+
+
+
+/* V8 strategic outputs + practical AI use cases */
+if (!navSections.some(s => s[0] === 'strategic-outputs')) {
+  navSections.push(['strategic-outputs','Output strategici','Dashboard']);
+}
+if (!navSections.some(s => s[0] === 'next-steps')) {
+  navSections.push(['next-steps','Next step decisionali','Dashboard']);
+}
+
+
+
+
+/* V11 routing hardening: single source of truth, safe rendering, no double-render on hash update */
+const VIEW_RENDERERS = {
+  overview:renderOverview,
+  marchiani:renderMarchiani,
+  landscape:renderLandscape,
+  'proximity-benchmark':renderProximityBenchmark,
+  industries:renderIndustries,
+  'product-comparison':renderProductComparison,
+  'ai-hub':renderAIHub,
+  'scalability-capital':renderScalabilityCapital,
+  'deep-dives':renderDeepDives,
+  glossary:renderGlossary,
+  'strategic-outputs':renderStrategicOutputs,
+  'next-steps':renderNextSteps
+};
+const VIEW_ALIASES = {
+  arena:'landscape', leaders:'landscape', proximity:'proximity-benchmark', 'competitive-proximity':'proximity-benchmark',
+  benchmark:'product-comparison', proof:'product-comparison', 'time-value':'product-comparison', 'gap-map':'product-comparison', matrix:'product-comparison', 'value-evidence':'product-comparison',
+  'vertical-fit':'industries', 'industry-coverage':'industries', 'sector-overlap':'industries', 'process-types':'industries', 'sector-attractiveness':'industries',
+  'reality-check':'marchiani',
+  ai:'ai-hub', 'ai-usefulness':'ai-hub', roadmap:'ai-hub',
+  'buyer-budget':'scalability-capital', readiness:'scalability-capital', decisions:'scalability-capital',
+  'data-confidence':'overview', 'summary-evidence':'overview'
+};
+function canonicalView(view){ return VIEW_ALIASES[view] || view || 'overview'; }
+function renderError(view, err){
+  console.error('Dashboard render error:', view, err);
+  setTitle('Errore di visualizzazione');
+  const msg = err && err.message ? err.message : 'Errore non specificato';
+  const app=document.getElementById('appContent');
+  if(app) app.innerHTML = `<section class="hero"><span class="eyebrow">Debug</span><h2>Sezione non caricata correttamente</h2><p>La dashboard ha intercettato un errore durante il rendering della sezione. Questo fallback evita una schermata vuota e facilita il debug nelle prossime iterazioni.</p></section><div class="card"><h3>Dettaglio tecnico</h3><p><strong>Sezione:</strong> ${e(view)}</p><p><strong>Errore:</strong> ${e(msg)}</p><button class="btn" data-view="overview">Torna alla sintesi executive</button></div>`;
+}
+function updateHash(fragment, push=true){
+  const target = '#' + fragment;
+  if(!push || location.hash === target) return;
+  if(window.history && history.pushState) history.pushState({view:fragment}, '', target);
+  else location.hash = fragment;
+}
+function setView(view, push=true){
+  const requested = view || 'overview';
+  const canonical = canonicalView(requested);
+  const renderer = VIEW_RENDERERS[canonical] || renderOverview;
+  try {
+    renderer();
+    setActive(canonical);
+    updateHash(canonical, push);
+    closeMobile();
+    window.scrollTo({top:0,behavior:'smooth'});
+  } catch(err) {
+    renderError(canonical, err);
+    setActive(canonical);
+    updateHash(canonical, push);
+  }
+}
+function setCompetitor(slug, push=true){
+  const c=getC(slug);
+  if(!c){ setView('deep-dives', push); return; }
+  try {
+    renderCompetitor(c);
+    setActive(slug);
+    updateHash('competitor-'+slug, push);
+    closeMobile();
+    window.scrollTo({top:0,behavior:'smooth'});
+  } catch(err) {
+    renderError('competitor-'+slug, err);
+  }
+}
+function renderFromLocation(push=false){
+  const h=(location.hash||'').replace('#','');
+  if(h.startsWith('competitor-')) setCompetitor(h.replace('competitor-',''), push);
+  else setView(h || 'overview', push);
+}
+
+
+const marchianiAIUseCases = [
+ {id:'UC1', title:'Normalizzazione dati macchina e setup assistito', relevance:'Molto alta', relevanceClass:'dark',
+  desc:'AI per riconoscere tag macchina, segnali, nomi asset, variabili energetiche e produttive, riducendo effort di setup e configurazione.',
+  data:['tag PLC / SCADA','storico segnali','mapping macchina-linea','naming convention cliente','dati di configurazione impianto'],
+  value:['riduzione tempi setup','minore dipendenza da configurazione manuale','maggiore scalabilità della delivery','base dati più pulita per analytics e AI successive'],
+  dependencies:'Richiede accesso a dati macchina, convenzioni di naming e storico segnali sufficientemente rappresentativo.'},
+ {id:'UC2', title:'Classificazione automatica dei fermi macchina', relevance:'Molto alta', relevanceClass:'dark',
+  desc:'AI per classificare eventi di fermo, suggerire cause probabili e collegare fermate a linea, turno, prodotto, lotto, energia e OEE.',
+  data:['eventi macchina','stati macchina','storico fermi','classificazioni manuali esistenti','dati di produzione','dati turno/lotto'],
+  value:['miglioramento della diagnosi OEE','riduzione lavoro manuale','insight più rapidi per plant manager','base per azioni correttive'],
+  dependencies:'Funziona meglio se esistono classificazioni storiche dei fermi o regole operative già consolidate.'},
+ {id:'UC3', title:'Anomaly detection su consumi e performance', relevance:'Alta', relevanceClass:'blue',
+  desc:'AI per rilevare consumi anomali, deviazioni rispetto a baseline dinamiche, inefficienze per macchina, linea, turno o prodotto.',
+  data:['consumi energia/acqua/gas/aria compressa','output produttivo','stato macchina','ciclo produttivo','baseline storiche'],
+  value:['identificazione sprechi','riduzione OPEX energetico','collegamento tra performance e consumi','supporto a dati Scope 1/2 più tracciabili'],
+  dependencies:'Richiede baseline storiche e capacità di distinguere consumi anomali da variazioni legittime di mix produttivo.'},
+ {id:'UC4', title:'Best-run recommendation da storico reale', relevance:'Alta', relevanceClass:'blue',
+  desc:'AI per cercare nello storico condizioni produttive simili in cui la linea ha lavorato meglio: meno fermi, meno consumi, migliore resa o qualità.',
+  data:['storico produzione','consumi','OEE','qualità','parametri macchina','lotto/prodotto','condizioni operative'],
+  value:['raccomandazioni basate su casi reali','maggiore spiegabilità','supporto a decisioni operative','riduzione del rischio di suggerimenti teorici non verificabili'],
+  dependencies:'Dipende dalla qualità dello storico dati e dalla possibilità di confrontare produzioni realmente comparabili.'},
+ {id:'UC5', title:'Evidence package per dati Scope 1/2', relevance:'Molto alta', relevanceClass:'dark',
+  desc:'AI e automazione per raccogliere, organizzare e spiegare le evidenze alla base dei dati Scope 1/2: fonte, timestamp, perimetro, macchina, linea, lotto, calcolo e riconciliazione.',
+  data:['consumi misurati','fonti dati','timestamp','perimetro impianto','fattori emissivi','output produttivo','audit trail'],
+  value:['dato più tracciabile','supporto alla rendicontazione','maggiore difendibilità in ottica audit','risposta più solida alle richieste di filiera'],
+  dependencies:'Richiede fonti dato documentate, perimetro chiaro, criteri di calcolo espliciti e audit trail.'},
+ {id:'UC6', title:'Copilot operativo per plant manager e operatori', relevance:'Media/Alta', relevanceClass:'blue',
+  desc:'Interfaccia conversazionale su dati già strutturati per interrogare OEE, fermi, consumi, anomalie, prodotti, lotti e report.',
+  data:['dati già normalizzati','knowledge base cliente','dashboard strutturate','storico eventi','regole di accesso','RAG su dati industriali'],
+  value:['accesso più semplice alle informazioni','riduzione tempo di analisi','reportistica più veloce','migliore adozione da parte di utenti non tecnici'],
+  dependencies:'Ha senso solo dopo avere consolidato qualità, struttura e governance del dato.'}
+];
+
+const aiPracticalMatrix = [
+ ['Normalizzazione dati macchina','Alto','Medio/alto','Medio','Media','Alto','Alto','Molto alta'],
+ ['Classificazione fermi','Alto','Media','Media','Media','Alto','Medio/alto','Molto alta'],
+ ['Anomaly detection energia/performance','Alto','Media','Media','Media','Medio','Alto','Alta'],
+ ['Best-run recommendation','Alto','Media/bassa se lo storico non è strutturato','Medio/alta','Alta','Medio','Alto','Alta'],
+ ['Evidence package Scope 1/2','Alto','Media','Media','Media','Medio','Alto','Molto alta'],
+ ['Copilot operativo','Medio/alto','Dipende dalla qualità dati','Media/alta','Alta','Basso/medio','Medio','Media/Alta']
+];
+
+function levelBadge(v){
+ const s=String(v||'');
+ let cls='gray';
+ if(/molto alta|alto|alta/i.test(s)) cls='dark';
+ if(/medio|media/i.test(s)) cls='blue';
+ if(/basso|bassa/i.test(s)) cls='gray';
+ return pill(s,cls);
+}
+
+function renderAIUseCaseCards(){
+ return `<div class="usecase-grid">${marchianiAIUseCases.map(u=>`<div class="card usecase-card"><div class="pill-row"><span class="pill dark">${e(u.id)}</span>${pill(u.relevance,u.relevanceClass)}</div><h3>${e(u.title)}</h3><p>${e(u.desc)}</p><div class="mini-columns"><div><h4>Dati necessari</h4>${list(u.data)}</div><div><h4>Valore operativo</h4>${list(u.value)}</div></div><div class="quality-note"><strong>Condizione di successo.</strong> ${e(u.dependencies)}</div></div>`).join('')}</div>`;
+}
+
+function renderAISteps(){
+ const steps=[
+  ['1','Qualità e normalizzazione dati',['data mapping','normalizzazione segnali','riconoscimento asset'],'Senza dati coerenti, l’AI rischia di produrre output non verificabili.'],
+  ['2','Diagnosi operativa',['classificazione fermi','correlazione eventi/OEE','anomaly detection'],'Il valore diventa visibile per operations e plant manager.'],
+  ['3','Energia e performance',['baseline dinamiche','anomalie consumi','consumo per linea/prodotto'],'Collega efficienza produttiva e OPEX energetico.'],
+  ['4','Evidenze ESG e Scope 1/2',['evidence package','audit trail','riconciliazione OT/IT','supporto a richieste di filiera'],'Trasforma dati operativi in evidenze più tracciabili.'],
+  ['5','Copilot operativo',['query in linguaggio naturale','report automatici','spiegazione anomalie','ricerca nello storico'],'Il Copilot è utile solo se poggia su dati e logiche affidabili.']
+ ];
+ return `<div class="timeline">${steps.map(s=>`<div class="phase"><div class="n">${e(s[0])}</div><h4>${e(s[1])}</h4>${list(s[2])}<p class="small-note"><strong>Perché in questa sequenza:</strong> ${e(s[3])}</p></div>`).join('')}</div>`;
+}
+
+function renderAIHub(){
+ setTitle('AI e automazione');
+ const competitorHtml = `${intro('Applicazioni AI osservate nei competitor','La tabella collega ogni applicazione AI alla funzione operativa e al pattern rilevante per il caso Marchiani.')}
+ <div class="table-wrap"><table data-sortable><thead><tr><th class="sortable">Competitor</th><th>Applicazione AI osservata</th><th>Tipo AI</th><th>Funzione operativa</th><th>Pattern rilevante</th><th>Rilevanza per Marchiani</th></tr></thead><tbody>${aiRows.map(r=>`<tr><td><strong>${e(r[0])}</strong></td><td>${e(r[1])}</td><td>${e(r[2])}</td><td>${e(r[3])}</td><td>${e(r[4])}</td><td>${e(r[5])}</td></tr>`).join('')}</tbody></table></div>`;
+ const useCasesHtml = `${intro('Use case AI per Marchiani','Gli use case privilegiano applicazioni che riducono complessità di setup, migliorano diagnosi e rendono più tracciabili le evidenze industriali.')}
+ <div class="callout good"><strong>Messaggio chiave.</strong> Per Marchiani, l’AI non dovrebbe essere introdotta come funzione dimostrativa, ma come leva per ridurre complessità di setup, migliorare la diagnosi operativa, collegare energia e performance, e rendere più tracciabili le evidenze Scope 1/2.</div>
+ <div class="quality-note"><strong>Definizione operativa.</strong> Per <em>evidence package</em> si intende un insieme ordinato di evidenze a supporto del dato: fonte, timestamp, perimetro, macchina, linea, lotto, logica di calcolo e riconciliazione.</div>
+ ${renderAIUseCaseCards()}`;
+ const utilityHtml = `${intro('Applicazioni AI: valore operativo e fattibilità','La matrice confronta valore, fattibilità dati, complessità e impatto potenziale sul modello Marchiani.')}
+ <div class="table-wrap matrix-table"><table data-sortable><thead><tr><th class="sortable">Use case AI</th><th>Valore operativo</th><th>Fattibilità dati</th><th>Complessità tecnica</th><th>Dipendenza da storico dati</th><th>Impatto su delivery</th><th>Impatto su differenziazione</th><th>Rilevanza per Marchiani</th></tr></thead><tbody>${aiPracticalMatrix.map(r=>`<tr><td><strong>${e(r[0])}</strong></td><td>${levelBadge(r[1])}</td><td>${levelBadge(r[2])}</td><td>${levelBadge(r[3])}</td><td>${levelBadge(r[4])}</td><td>${levelBadge(r[5])}</td><td>${levelBadge(r[6])}</td><td>${levelBadge(r[7])}</td></tr>`).join('')}</tbody></table></div>`;
+ const sequenceHtml = `${intro('Sequenza logica di implementazione AI','Non è una roadmap temporale: ordina gli use case in base alle dipendenze logiche tra qualità del dato, diagnosi, energia, evidenze ESG e interfaccia conversazionale.')}
+ <div class="quality-note"><strong>Principio guida.</strong> L’AI conversazionale ha senso solo dopo avere dati normalizzati, storici affidabili e perimetri chiari. La sequenza più coerente parte dalla qualità del dato e arriva solo dopo all’interfaccia conversazionale.</div>
+ ${renderAISteps()}<div class="ai-before-after"><div class="card"><h3>Prima</h3>${list(['Normalizzazione dati macchina','Classificazione fermi','Baseline consumi','Audit trail e perimetri chiari'])}</div><div class="card"><h3>Dopo</h3>${list(['Copilot conversazionale','Best-run recommendation avanzata','Evidence package Scope 1/2 evoluto','Reportistica automatica avanzata'])}</div></div>`;
+ document.getElementById('appContent').innerHTML = `
+ <section class="hero"><span class="eyebrow">AI e automazione</span><h2>Applicazioni AI pratiche per il prodotto Marchiani</h2><p>La sezione distingue i pattern osservati nei competitor dagli use case concretamente applicabili al caso Marchiani: setup assistito, diagnosi operativa, anomaly detection, confronto storico, evidence package Scope 1/2 e Copilot su dati già strutturati.</p></section>
+ ${insightCards([['AI come leva operativa','Il valore non è introdurre una sola interfaccia conversazionale, ma ridurre setup, aumentare qualità del dato e migliorare diagnosi.'],['Data foundation prima del Copilot','Normalizzazione e audit trail sono prerequisiti per risposte affidabili e difendibili.'],['Use case collegati al valore','Le applicazioni più rilevanti sono quelle che incidono su delivery, OEE, energia, Scope 1/2 e adozione operativa.']])}
+ ${tabs('ai',[{id:'competitor',label:'Applicazioni osservate nei competitor',html:competitorHtml},{id:'usecases',label:'Use case AI per Marchiani',html:useCasesHtml},{id:'utility',label:'Valore operativo e fattibilità',html:utilityHtml},{id:'sequence',label:'Sequenza logica di implementazione',html:sequenceHtml}])}`;
+}
+
+function renderScalabilityCapital(){
+ setTitle('Scalabilità e capitale');
+ const rows=[['Maturità prodotto','Prodotto reale, origine industriale, OEE + energia + casi installati.','Standardizzazione moduli, riduzione setup, UX self-service, AI operativa.'],['Maturità commerciale','Settori già serviti e casi su linee produttive.','Pacchetti entry-level, modello commerciale ricorrente, metriche di valore per use case.'],['Maturità per capitale e partnership','Asset interessante per capitale industriale, fondi climate-tech, industry-tech e partner strategici.','Ricorrenza, margini software, expansion revenue, replicabilità della delivery ed evidenze di valore.']];
+ const areas=[['Standardizzazione prodotto','Quali componenti del prodotto possono diventare moduli ripetibili?'],['Tempo al primo valore','Quale configurazione minima può generare valore in tempi più brevi?'],['Dato ESG industriale','Il dato Scope 1/2 può diventare una capability distintiva e non solo una funzionalità accessoria?'],['AI applicata','Quale applicazione AI migliora davvero setup, diagnosi o tracciabilità del dato?'],['Go-to-market verticale','Quale settore offre la migliore combinazione tra urgenza, valore e replicabilità?'],['Capitale e partnership','Il percorso più coerente è capitale industriale, corporate investor, fondo industry-tech o VC SaaS puro?']];
+ const readinessHtml = `${intro('Maturità del modello per capitale e partnership','La maturità per ciascun tipo di capitale dipende da evidenze diverse: prodotto reale, ricorrenza, standardizzazione, metriche e sinergie industriali.')}
+ <div class="table-wrap"><table><thead><tr><th>Area</th><th>Stato osservato</th><th>Area da rafforzare</th></tr></thead><tbody>${rows.map(r=>`<tr><td><strong>${e(r[0])}</strong></td><td>${e(r[1])}</td><td>${e(r[2])}</td></tr>`).join('')}</tbody></table></div>`;
+ const buyerHtml = `${intro('Buyer e budget attivabili','Uno stesso prodotto può ricadere su budget diversi: operations, energia, sostenibilità, IT/OT, controllo di gestione e commerciale.')}
+ <div class="table-wrap"><table data-sortable><thead><tr><th class="sortable">Use case</th><th>Buyer principale</th><th>Budget probabile</th><th>Trigger di acquisto</th><th>Messaggio di valore</th></tr></thead><tbody>${buyerBudgetRows.map(r=>`<tr><td><strong>${e(r[0])}</strong></td><td>${e(r[1])}</td><td>${e(r[2])}</td><td>${e(r[0]).includes('Energy')?'Volatilità costi e necessità di baseline energetiche.':r[0].includes('Scope')?'Rendicontazione, audit e richieste di filiera.':r[0].includes('OEE')||r[0].includes('Downtime')?'Perdite operative, fermi e difesa dei margini.':'Necessità di riconciliare dati operativi e sistemi aziendali.'}</td><td>${e(r[3])}</td></tr>`).join('')}</tbody></table></div>`;
+ const capitalHtml = `${intro('Capitale e partnership','La vista distingue gli archetipi di capitale senza indicare una strategia di fundraising definitiva.')}
+ <div class="grid cols-3"><div class="card"><h3>Capitale industriale / corporate</h3><p>Marchiani è più leggibile per questo profilo se dimostra sinergie, prodotto reale, casi installati e possibilità di integrazione in canali o ecosistemi industriali.</p></div><div class="card"><h3>Fondi industry-tech / climate-tech</h3><p>Interesse maggiore se il caso è leggibile come energy-aware manufacturing, riduzione OPEX, dati Scope 1/2 e infrastruttura dati ESG industriale.</p></div><div class="card"><h3>VC SaaS puro</h3><p>Richiede evidenze più forti su ricorrenza, standardizzazione, margini software, metriche di crescita e replicabilità della delivery.</p></div></div>`;
+ const decisionsHtml = `${intro('Snodi decisionali emersi dall’analisi','Le domande non sono una roadmap: facilitano una discussione founder/board su prodotto, mercato, AI e capitale.')}
+ <div class="grid cols-3">${areas.map((a,i)=>`<div class="card"><h3>${i+1}. ${e(a[0])}</h3><p>${e(a[1])}</p></div>`).join('')}</div>`;
+ document.getElementById('appContent').innerHTML = `
+ <section class="hero"><span class="eyebrow">Scalabilità e capitale</span><h2>Maturità del modello per capitale e partnership</h2><p>La sezione rende visibili le condizioni che rendono Marchiani più leggibile per capitale industriale, fondi industry-tech, climate-tech o investitori SaaS. La maturità per ciascun tipo di capitale dipende da evidenze diverse.</p></section>
+ ${tabs('scale',[{id:'readiness',label:'Maturità scalabilità',html:readinessHtml},{id:'buyer',label:'Buyer e budget',html:buyerHtml},{id:'capital',label:'Capitale e partnership',html:capitalHtml},{id:'decisions',label:'Snodi decisionali',html:decisionsHtml}])}`;
+}
+
+function renderStrategicOutputs(){
+ setTitle('Output strategici');
+ const evidenceRows=[
+  ['Evidenza di prodotto','Marchiani combina manufacturing visibility, performance intelligence, monitoraggio energia/risorse e integrazione OT/IT.','La combinazione è distintiva se diventa leggibile come sistema unico e non come somma di moduli.','Rendere più chiaro quali funzionalità sono standard, quali replicabili e quali ancora progettuali.'],
+  ['Evidenza competitiva','I competitor più evoluti competono sempre più su semplicità di installazione, AI applicata, evidenze di valore e modello ricorrente.','La competizione non si gioca solo sulle funzionalità, ma sulla facilità con cui il cliente vede valore.','Rafforzare time-to-value, metriche cliente e packaging del prodotto.'],
+  ['Evidenza settoriale','I settori più coerenti sono quelli dove energia, continuità produttiva, dati Scope 1/2 e pressione di filiera sono rilevanti.','La tesi Marchiani è più forte dove produzione, consumi e tracciabilità del dato sono problemi congiunti.','Valutare i verticali non solo per dimensione, ma per urgenza energetica, replicabilità e pressione di filiera.'],
+  ['Evidenza AI','L’AI più utile non è un interfaccia conversazionale generica, ma un motore per normalizzazione dati, diagnosi, anomaly detection, confronto storico ed evidenze tracciabili.','L’AI diventa credibile quando riduce costi operativi o rende il dato più difendibile.','Partire da use case collegati a setup, fermi, consumi, storico e Scope 1/2.'],
+  ['Evidenza capitale/partnership','La maturità per capitale e partnership dipende da standardizzazione, ricorrenza, replicabilità e metriche di valore.','Ogni tipo di capitale valuta evidenze diverse: industriale, climate-tech, industry-tech o SaaS puro.','Rendere più visibili moduli ripetibili, ricavi ricorrenti, margini software e casi misurabili.']
+ ];
+ const strengths=[
+  ['Conoscenza industriale reale','Il prodotto nasce vicino a bisogni operativi concreti, non come piattaforma software astratta.','Aumenta credibilità verso operations, plant manager e contesti OT.'],
+  ['Convergenza produzione + energia','OEE, stato macchina, consumi e risorse possono essere letti nello stesso perimetro.','Permette di collegare performance industriale e OPEX energetico.'],
+  ['Dato operativo vicino alla fonte','Il dato nasce da processi, macchine, consumi e input produttivi.','Può rendere più solide le evidenze Scope 1/2 se supportato da perimetro e audit trail.'],
+  ['Integrazione OT/IT e SAP','La capacità di collegare fabbrica e sistemi aziendali è un elemento rilevante.','Favorisce riconciliazione dati e adozione in contesti industriali strutturati.'],
+  ['Casi e installazioni presenti','La presenza di casi e linee produttive già servite è un asset di credibilità.','Diventa più forte se trasformata in metriche comparabili di valore generato.']
+ ];
+ const areas=[
+  ['Standardizzazione prodotto','Rendere più chiaro cosa è modulo ripetibile, cosa richiede configurazione e cosa resta progettuale.','Aumenta replicabilità e leggibilità del modello.'],
+  ['Riduzione frizione di setup','Ridurre complessità e tempi di attivazione, soprattutto rispetto ai benchmark plug-and-play.','Migliora time-to-value e scalabilità commerciale.'],
+  ['Metriche di valore cliente','Rendere comparabili saving, OEE, riduzione fermi, payback e adozione operativa.','Trasforma casi installati in evidenze spendibili.'],
+  ['Modello commerciale e ricorrenza','Rendere più leggibile la quota ricorrente, i moduli e l’espansione nel tempo.','Aumenta maturità per capitale e partnership.'],
+  ['AI su use case concreti','Collegare AI a setup, diagnosi, consumi, storico ed evidenze Scope 1/2.','Evita AI dimostrativa e rafforza valore operativo.']
+ ];
+ const decisions=[
+  ['Quanto del prodotto può diventare modulo standard e ripetibile?','La standardizzazione determina scalabilità, margini e leggibilità commerciale.','I benchmark più maturi comunicano pacchetti, moduli e deployment più prevedibile.','Separare funzionalità standard, configurabili e progettuali.'],
+  ['Quale configurazione minima può generare valore in tempi più brevi?','Il time-to-value è un fronte competitivo evidente.','Guidewheel, Zerynth, Scops.ai e Sensorfact comunicano attivazioni rapide o self-install.','Identificare una configurazione di ingresso più semplice o una delivery più standardizzata.'],
+  ['Il dato Scope 1/2 può diventare una capability distintiva?','Il valore ESG sta nel dato operativo primario, non nel solo reporting.','Il mercato si muove verso dato più tracciabile e difendibile in ottica audit.','Chiarire fonti, timestamp, perimetro, calcoli e riconciliazione.'],
+  ['Quale applicazione AI riduce setup, complessità o tempo di diagnosi?','L’AI deve avere effetto operativo misurabile.','I competitor usano AI per data labeling, anomaly detection, Copilot, best-run e manutenzione predittiva.','Privilegiare data mapping, classificazione fermi e anomaly detection prima del Copilot.'],
+  ['Quale verticale offre migliore combinazione tra urgenza, valore e replicabilità?','Il fit settoriale cambia il go-to-market e la pressione competitiva.','Packaging/plastica, carta, vetro/ceramica, food di processo e chimica mostrano forte connessione energia-performance.','Valutare verticali per intensità energia, pressione filiera, casi esistenti e replicabilità.'],
+  ['Quale percorso di capitale è più coerente?','Corporate, industry-tech, climate-tech e VC SaaS valutano evidenze diverse.','Il funding premia prodotto scalabile, ricorrenza, metriche e sinergie industriali.','Chiarire quali evidenze sono disponibili per ogni archetipo di capitale.']
+ ];
+ document.getElementById('appContent').innerHTML = `
+ <section class="hero"><span class="eyebrow">Output strategici</span><h2>Output strategici per Marchiani</h2><p>Le principali evidenze emerse dall’analisi competitor e le decisioni che possono orientare l’evoluzione del prodotto, del posizionamento e del modello di crescita.</p></section>
+ <div class="card hero-card"><h3>Tesi strategica centrale</h3><p>Marchiani parte da una base industriale credibile e da una combinazione rara tra produzione, OEE, consumi, risorse e dato Scope 1/2. La domanda strategica non è solo quali funzionalità esistano, ma quanto siano già standardizzate, replicabili, misurabili nel valore generato e leggibili come piattaforma scalabile.</p></div>
+ ${intro('Evidenze emerse dall’analisi','Ogni evidenza collega quanto osservato nella competitor analysis a una lettura strategica e a una implicazione per il caso Marchiani.')}
+ <div class="table-wrap"><table><thead><tr><th>Evidenza emersa</th><th>Lettura strategica</th><th>Implicazione per Marchiani</th></tr></thead><tbody>${evidenceRows.map(r=>`<tr><td><strong>${e(r[0])}</strong><br><span class="cell-muted">${e(r[1])}</span></td><td>${e(r[2])}</td><td>${e(r[3])}</td></tr>`).join('')}</tbody></table></div>
+ <div class="section-title"><div><h2>Dove Marchiani è già forte</h2><p>Punti di forza emersi dal confronto con i benchmark.</p></div></div>
+ <div class="grid cols-3">${strengths.map(s=>`<div class="card"><h3>${e(s[0])}</h3><p>${e(s[1])}</p><div class="quality-note"><strong>Implicazione.</strong> ${e(s[2])}</div></div>`).join('')}</div>
+ <div class="section-title"><div><h2>Aree da rafforzare</h2><p>Dimensioni che rendono il prodotto più leggibile, replicabile e misurabile nel valore generato.</p></div></div>
+ <div class="grid cols-3">${areas.map(s=>`<div class="card"><h3>${e(s[0])}</h3><p>${e(s[1])}</p><div class="quality-note"><strong>Perché conta.</strong> ${e(s[2])}</div></div>`).join('')}</div>
+ ${intro('Snodi decisionali emersi dall’analisi','Le domande non prescrivono una roadmap: rendono espliciti i trade-off da discutere su prodotto, AI, verticali e capitale.')}
+ <div class="table-wrap"><table><thead><tr><th>Snodo decisionale</th><th>Perché conta</th><th>Evidenza dalla competitor analysis</th><th>Implicazione per Marchiani</th></tr></thead><tbody>${decisions.map(r=>`<tr><td><strong>${e(r[0])}</strong></td><td>${e(r[1])}</td><td>${e(r[2])}</td><td>${e(r[3])}</td></tr>`).join('')}</tbody></table></div>
+ <div class="card conclusion-card"><h3>Lettura finale sintetica</h3><p>L’analisi non richiede di forzare subito un posizionamento definitivo. Evidenzia invece quattro elementi da rendere più chiari: livello di standardizzazione del prodotto, velocità di delivery, metriche di valore generate nei casi reali e ruolo dell’AI come leva operativa. Da questi elementi dipenderà se Marchiani verrà percepita come soluzione industriale progettuale, piattaforma scalabile o infrastruttura dati industriale per performance, energia e sostenibilità.</p></div>`;
+}
+
+
+function renderNextSteps(){
+ setTitle('Next step decisionali');
+ const path=[
+  ['Validazione interna','Verificare cosa è standard, configurabile, custom o ancora consulenziale.','Product reality check'],
+  ['Customer discovery','Confrontarsi con clienti già installati su valore, bisogni, frizioni e possibilità di estensione.','Customer discovery memo'],
+  ['Proof-of-value','Trasformare casi reali in metriche leggibili su OEE, fermi, consumi, saving e payback.','Proof-of-value pack'],
+  ['Scelte prioritarie','Selezionare modulo entry-level, verticale prioritario e primo use case AI.','Decision memo'],
+  ['Capital & partnership fit','Capire quale tipo di capitale o partner è coerente con lo stadio del prodotto.','Capital fit assessment']
+ ];
+ const activities=[
+  {title:'Product reality check', question:'Quanto del prodotto è già standardizzato e quanto dipende da configurazioni custom?', checks:['funzionalità già standard','funzionalità custom','moduli vendibili oggi','dipendenze da setup, integrazione e sensoristica','effort richiesto al team Marchiani'], output:'Mappa standard / custom / consulenziale / da sviluppare'},
+  {title:'Customer discovery sui clienti esistenti', question:'Quale valore reale percepiscono i clienti già installati?', checks:['problemi iniziali','valore ottenuto','dati più usati','frizioni di setup','interesse per energia, Scope 1/2 e AI','disponibilità a estendere il prodotto ad altre linee o siti'], output:'Customer discovery memo + ranking dei bisogni'},
+  {title:'Proof-of-value dai casi installati', question:'Quali metriche dimostrano il valore prodotto da Marchiani?', checks:['miglioramento OEE','riduzione fermi','riduzione consumi','saving economico','payback','tempi di analisi ridotti','estensione ad altri moduli o linee'], output:'Proof-of-value pack per clienti, partner e investitori'},
+  {title:'Scelta del modulo entry-level', question:'Quale configurazione minima genera valore in tempi più brevi?', checks:['OEE / stato macchina','energia','OEE + energia per linea produttiva','diagnosi fermi','dati Scope 1/2','modulo pilot standard'], output:'Ipotesi di offerta entry-level standardizzata'},
+  {title:'Selezione del primo use case AI', question:'Dove l’AI può generare valore operativo reale, senza essere solo effetto dimostrativo?', checks:['normalizzazione dati macchina','classificazione fermi','anomaly detection consumi/performance','best-run recommendation','evidence package Scope 1/2','Copilot operativo su dati già strutturati'], output:'AI use case selection'},
+  {title:'Capital & partnership fit', question:'Quale tipo di capitale o partner è coerente con lo stadio attuale?', checks:['corporate investor','partner industriale','fondo industry-tech','fondo climate/energy','VC SaaS puro','crescita bootstrap/industriale'], output:'Capital fit assessment'}
+ ];
+ const decisionRows=[
+  ['Posizionamento','Quanto il prodotto è già standard, replicabile e differenziato'],
+  ['Primo modulo','Quale use case genera valore più rapidamente'],
+  ['Verticale prioritario','Dove c’è migliore combinazione tra urgenza, fit e casi reali'],
+  ['AI','Quale use case è più utile e fattibile con i dati disponibili'],
+  ['Pricing / packaging','Quali moduli il cliente percepisce come must-have o premium'],
+  ['Capitale / partnership','Quale tipo di investitore o partner valorizza meglio il caso']
+ ];
+ const outputs=[
+  ['Product reality check','Separare prodotto reale, custom e visione futura'],
+  ['Customer discovery memo','Integrare competitor analysis con la voce dei clienti'],
+  ['Proof-of-value pack','Dimostrare valore con metriche reali'],
+  ['Vertical prioritization matrix','Scegliere il primo settore su cui concentrare il go-to-market'],
+  ['AI use case selection','Evitare AI generica e scegliere applicazioni operative'],
+  ['Decision memo','Guidare le scelte su prodotto, mercato, AI e capitale']
+ ];
+ document.getElementById('appContent').innerHTML = `
+ <section class="hero"><span class="eyebrow">Next step decisionali</span><h2>Trasformare le evidenze in scelte operative</h2><p>Percorso di validazione per trasformare la dashboard in decisioni su prodotto, mercato, AI e capitale, senza aggiungere complessità non necessaria.</p></section>
+ <div class="card hero-card"><h3>Obiettivo dei next step</h3><p>La dashboard evidenzia che Marchiani ha una base industriale credibile e una combinazione distintiva tra produzione, energia e dato operativo Scope 1/2. I next step servono a validare quanto questa base sia già standardizzata, misurabile nel valore e trasformabile in una piattaforma più replicabile.</p></div>
+ ${intro('Percorso consigliato','La sequenza parte dalla validazione interna, passa dai clienti già installati e arriva alle decisioni su modulo, verticale, AI e capitale.')}
+ <div class="step-flow">${path.map((p,i)=>`<div class="step-card"><div class="num">${i+1}</div><h3>${e(p[0])}</h3><p>${e(p[1])}</p><div style="margin-top:10px">${pill(p[2], i<2?'blue':i<4?'purple':'green')}</div></div>`).join('')}</div>
+ <div class="section-title"><div><h2>Attività chiave da svolgere</h2><p>Ogni attività è collegata a una domanda guida e a un output atteso, così da mantenere il percorso orientato alla decisione.</p></div></div>
+ <div class="activity-grid">${activities.map(a=>`<div class="card activity-card"><h3>${e(a.title)}</h3><div class="question">${e(a.question)}</div><h4>Cosa verificare</h4>${list(a.checks)}<div class="quality-note"><strong>Output atteso.</strong> ${e(a.output)}</div></div>`).join('')}</div>
+ ${intro('Decisioni da prendere dopo i next step','Le attività servono a produrre evidenze utili per decidere, non a generare un nuovo livello di analisi astratta.')}
+ <div class="table-wrap"><table><thead><tr><th>Decisione</th><th>Informazione necessaria</th></tr></thead><tbody>${decisionRows.map(r=>`<tr><td><strong>${e(r[0])}</strong></td><td>${e(r[1])}</td></tr>`).join('')}</tbody></table></div>
+ ${intro('Output finali attesi','Materiali sintetici da costruire dopo la validazione, utili per founder, management, partner e investitori.')}
+ <div class="table-wrap"><table><thead><tr><th>Output</th><th>A cosa serve</th></tr></thead><tbody>${outputs.map(r=>`<tr><td><strong>${e(r[0])}</strong></td><td>${e(r[1])}</td></tr>`).join('')}</tbody></table></div>
+ <div class="card conclusion-card"><h3>Chiusura</h3><p>I next step non servono ad aggiungere complessità all’analisi, ma a validare le scelte più rilevanti: quale parte del prodotto è già replicabile, quale valore è dimostrabile nei clienti esistenti, quale verticale ha maggiore fit, quale applicazione AI è davvero utile e quale percorso di capitale o partnership è più coerente con lo stadio attuale di Marchiani.</p></div>`;
+}
+
+function boot(){
+  renderFilters();
+  renderSidebar();
+  bindEvents();
+  renderFromLocation(false);
+}
+window.addEventListener('popstate',()=>renderFromLocation(false));
+window.addEventListener('hashchange',()=>renderFromLocation(false));
+
+/* Matrix filter tab-state safety */
+function setMatrixGroup(group){
+  matrixGroup=group;
+  renderProductComparison();
+  showTab('prod','matrix');
+}
+function toggleMatrixDirect(){
+  matrixDirectOnly=!matrixDirectOnly;
+  renderProductComparison();
+  showTab('prod','matrix');
+}
+function toggleCompare(slug){
+  if(compareSelection.includes(slug)) compareSelection=compareSelection.filter(x=>x!==slug);
+  else if(compareSelection.length<5) compareSelection.push(slug);
+  renderProductComparison();
+  showTab('prod','matrix');
+}
+boot();
+
+</script>
+</body>
+</html>
